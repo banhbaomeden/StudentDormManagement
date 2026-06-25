@@ -9,31 +9,44 @@ Lưu thông tin tài khoản
 */
 
 public class User {
-    private int id;
+    private int userId;
     private String username;
     private String password;
-    private String fullname;
+    private String fullName;
+    private String email;
+    private String phone;
+    private String avatar;
     private String role;
     private boolean status;
 
     public User() {
     }
 
-    public User(int id, String username, String password, String fullname, String role, boolean status) {
-        this.id = id;
+    public User(int userId, String username, String password, String fullName, String email, String phone, String avatar, String role, boolean status) {
+        this.userId = userId;
         this.username = username;
         this.password = password;
-        this.fullname = fullname;
+        this.fullName = fullName;
+        this.email = email;
+        this.phone = phone;
+        this.avatar = avatar;
         this.role = role;
         this.status = status;
     }
-
-    public int getId() {
-        return id;
+    
+    //Constructor dùng cho đăng nhập
+    public User(int userId, String username, String role) {
+        this.userId = userId;
+        this.username = username;
+        this.role = role;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
     }
 
     public String getUsername() {
@@ -52,12 +65,36 @@ public class User {
         this.password = password;
     }
 
-    public String getFullname() {
-        return fullname;
+    public String getFullName() {
+        return fullName;
     }
 
-    public void setFullname(String fullname) {
-        this.fullname = fullname;
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     public String getRole() {
