@@ -2,7 +2,6 @@ package controller;
 
 import dal.StudentDAO;
 import model.Student;
-import jakarta.servlet.RequestDispatcher;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -19,9 +18,9 @@ public class StudentListController extends HttpServlet {
             throws ServletException, IOException {
         
         StudentDAO dao = new StudentDAO();
-        List<Student> students = dao.getStudents();
+        List<Student> student = dao.getStudents();
 
-        request.setAttribute("students", students);
+        request.setAttribute("students", student);
 
         request.getRequestDispatcher("view/studentListView.jsp").forward(request, response);
     }

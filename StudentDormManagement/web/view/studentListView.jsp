@@ -23,7 +23,12 @@
 <body>
 
     <h2>Student List</h2>
-    
+    <form action="${pageContext.request.contextPath}/studentSearch" method="GET" style="margin-bottom: 15px;">
+        <input type="text" name="txtSearch" value="${searchValue}" placeholder="Enter student name to search..." style="padding: 5px; width: 250px;">
+        <button type="submit" style="padding: 5px 10px;">Search</button>
+
+        <a href="studentListView" style="margin-left: 10px; text-decoration: none;">Clear Search</a>
+    </form>
     <table>
         <tr>
             <th>ID</th>
@@ -35,6 +40,8 @@
             <th>Phone</th>
             <th>Email</th>
             <th>Address</th>
+            <th>Func</th>
+
         </tr>
         <c:forEach var="student" items="${students}" varStatus="status">
             <tr>
@@ -47,6 +54,10 @@
                 <td>${student.phone}</td>
                 <td>${student.email}</td>
                 <td>${student.address}</td>
+                <td>
+                    <a href="${pageContext.request.contextPath}/studentEdit?id=${student.user_id}">Edit</a>
+                    <a href="${pageContext.request.contextPath}/studentRemove?id=${student.user_id}">Remove</a>
+                </td>
             </tr>
         </c:forEach>
     </table>

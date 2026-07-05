@@ -77,4 +77,97 @@ public class StudentDAO extends DBContext {
             System.out.println("Error at addStudent: " + e.getMessage());
         }
     }
+
+    //Load by UserID
+    public Student getStudentByUserId(int userId) {
+        String sqlStatement = "SELECT * FROM Students WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sqlStatement);
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return new Student(
+                        rs.getInt("student_id"),
+                        rs.getInt("user_id"),
+                        rs.getString("full_name"),
+                        rs.getString("gender"),
+                        rs.getDate("dob"),
+                        rs.getString("cccd"),
+                        rs.getString("school"),
+                        rs.getString("phone"),
+                        rs.getString("email"),
+                        rs.getString("address"),
+                        rs.getString("avatar")
+                );
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    //Update Func
+    public void updateStudent(Student s) {
+        String sql = "UPDATE Students SET full_name=?, gender=?, dob=?, cccd=?, school=?, phone=?, email=?, address=?, avatar=? WHERE user_id=?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setString(1, s.getFull_name());
+            ps.setString(2, s.getGender());
+            ps.setDate(3, (java.sql.Date) s.getDob());
+            ps.setString(4, s.getCccd());
+            ps.setString(5, s.getSchool());
+            ps.setString(6, s.getPhone());
+            ps.setString(7, s.getEmail());
+            ps.setString(8, s.getAddress());
+            ps.setString(9, s.getAvatar());
+            ps.setInt(10, s.getUser_id());
+
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    //Delete Func
+    public void removeStudent(int userId) {
+        String sql = "DELETE FROM Students WHERE user_id = ?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setInt(1, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    //Find Func
+    public List<Student> searchStudentsByName(String keyword) {
+        List<Student> list = new ArrayList<>();
+        // Tìm kiếm không phân biệt hoa thường với toán tử LIKE
+        String sql = "SELECT * FROM Students WHERE full_name LIKE ?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            // Nhét dấu % vào hai đầu để tìm kiếm chứa ký tự đó
+            ps.setString(1, "%" + keyword + "%");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(new Student(
+                        rs.getInt("student_id"),
+                        rs.getInt("user_id"),
+                        rs.getString("full_name"),
+                        rs.getString("gender"),
+                        rs.getDate("dob"),
+                        rs.getString("cccd"),
+                        rs.getString("school"),
+                        rs.getString("phone"),
+                        rs.getString("email"),
+                        rs.getString("address"),
+                        rs.getString("avatar")
+                ));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 }

@@ -1,0 +1,33 @@
+package controller;
+
+import java.io.IOException;
+import java.util.List;
+
+import dal.StudentDAO;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import model.Student;
+
+@WebServlet(name = "StudentSeachController", urlPatterns = {"/studentSearch"})
+public class StudentSeachController extends HttpServlet {
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String keyword =  request.getParameter("txtSearch");
+
+        StudentDAO studentDAO = new StudentDAO();
+        List<Student> foundStudent = studentDAO.searchStudentsByName(keyword);
+        request.setAttribute("students", foundStudent);
+        // giu lai ten da nhap
+        request.setAttribute("searchValue", keyword );
+        request.getRequestDispatcher("view/studentListView.jsp").forward(request, response);
+
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+    }
+}
