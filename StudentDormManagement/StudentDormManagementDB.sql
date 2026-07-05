@@ -1,4 +1,9 @@
-﻿--Bảng Users
+﻿CREATE DATABASE StudentDormManagementDB;
+GO
+USE StudentDormManagementDB;
+GO
+
+--Bảng Users
 CREATE TABLE Users (
     user_id INT IDENTITY(1,1) PRIMARY KEY,
 
@@ -212,3 +217,13 @@ CREATE TABLE MaintenanceRequests(
         REFERENCES Rooms(room_id)
 
 );
+
+-- SAMPLE DATA ---
+
+INSERT INTO Users (username, password, role) VALUES ('phuc_test', '123456', 'STUDENT');
+-- Nhớ chạy lệnh này trước để lấy user_id (giả sử sinh ra user_id = 1)
+
+INSERT INTO Students (user_id, full_name, gender, dob, cccd, school, phone, email, address, avatar) 
+VALUES (1, N'Thiên Phúc', N'Nam', '2005-05-20', '0123456789', N'FPT University', '0987654321', 'catphuc2005@gmail.com', N'Hà Nội', 'avatar.png');
+
+select * from Students

@@ -6,9 +6,11 @@ package dao;
 
 import dal.DBContext;
 import model.User;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 /**
  *
@@ -48,6 +50,30 @@ public class UserDAO extends DBContext {
             e.printStackTrace();
         }
         //return null nếu không tìm thấy user
+        return null;
+    }
+
+    // login
+    public User getAccount(String username) {
+        String sqlStatement = "SELECT user_id, username, password, role FROM Users WHERE username = ?";
+
+        try {
+            PreparedStatement ps = connection.prepareStatement(sqlStatement);
+            ps.setString(1, username);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                User user = new User();
+                user.setUserId(rs.getInt("user_id"));
+                user.setUsername(rs.getString("username"));
+                user.setPassword(rs.getString("password"));
+                user.setRole(rs.getString("role"));
+
+                return user;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return null;
     }
 }
