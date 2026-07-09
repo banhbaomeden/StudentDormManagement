@@ -76,7 +76,7 @@
                 Total Amount: <fmt:formatNumber value="${item.total}" type="currency" currencySymbol="VND"/>
             </div>
         </div>
-
+        <c:if test="${sessionScope.account.role == 'OWNER'}">
         <div style="margin-top: 15px;">
             <c:choose>
                 <c:when test="${item.status != 'PAID'}">
@@ -100,7 +100,7 @@
                 </a>
             </c:if>
         </div>
-
+        </c:if>
     </div>
 </c:forEach>
 

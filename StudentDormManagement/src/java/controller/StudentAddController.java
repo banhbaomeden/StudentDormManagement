@@ -15,26 +15,39 @@ import java.sql.Date;
 
 @WebServlet(name = "StudentAddController", urlPatterns = {"/studentAdd"})
 public class StudentAddController extends HttpServlet {
-
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        HttpSession session = request.getSession();
+        User currentUser = (User) session.getAttribute("account");
+
+        if ("STUDENT".equalsIgnoreCase(currentUser.getRole())) {
+            StudentDAO dao = new StudentDAO();
+            Student existingStudent = dao.getStudentByUserId(currentUser.getUserId());
+
+            if (existingStudent != null) {
+                // -> DASHBOARD
+                response.sendRedirect(request.getContextPath() + "/dashboard.jsp?msg=already_updated");
+                return;
+            }
+        }
         request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
     }
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("account");
 
-        if(currentUser == null){
-            response.sendRedirect("login.jsp");
-            return;
+        if ("STUDENT".equalsIgnoreCase(currentUser.getRole())) {
+            StudentDAO dao = new StudentDAO();
+            Student existingStudent = dao.getStudentByUserId(currentUser.getUserId());
+
+            if (existingStudent != null) {
+                // -> DASHBOARD
+                response.sendRedirect(request.getContextPath() + "/dashboard.jsp?msg=already_updated");
+                return;
+            }
         }
-
-
 
         try {
             int userID = currentUser.getUserId();
@@ -48,12 +61,25 @@ public class StudentAddController extends HttpServlet {
             String address = request.getParameter("txtAddress");
             String avatar = request.getParameter("txtAvatar");
 
+            boolean isMissingData = (fullName == null || fullName.trim().isEmpty()) || (dobStr == null || dobStr.trim().isEmpty()) || (cccd == null || cccd.trim().isEmpty()) || (school == null || school.trim().isEmpty()) || (phone == null || phone.trim().isEmpty()) || (email == null || email.trim().isEmpty()) || (address == null || address.trim().isEmpty());
+
+            if (isMissingData) {
+                request.setAttribute("errorMessage", "Error: There is a blank or invalid data field!");
+                request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
+                return;
+            }
+
             Student newStudent = new Student(0, userID, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar);
 
             StudentDAO dao = new StudentDAO();
-            dao.addStudent(newStudent);
+            boolean isSuccess = dao.addStudent(newStudent);
 
-            response.sendRedirect("studentListView");
+            if (isSuccess) {
+                response.sendRedirect("studentListView");
+            } else {
+                request.setAttribute("errorMessage", "Add failed! Student data might already exist or a system error occurred.");
+                request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
+            }
 
         } catch (IllegalArgumentException e) {
             request.setAttribute("errorMessage", e.getMessage());

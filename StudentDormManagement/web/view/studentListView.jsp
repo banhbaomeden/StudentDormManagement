@@ -16,6 +16,10 @@
 
 <h2>Student List</h2>
 
+<div class="header-top">
+    <a href="${pageContext.request.contextPath}/dashboard.jsp" class="btn btn-home">🏠 Return Home</a>
+</div>
+
 <c:if test="${param.error == 'notfound'}">
     <script>
         alert("ERROR: The requested student does not exist!");
@@ -39,7 +43,6 @@
 </div>
 
 <c:choose>
-    <%-- 💡 Chú ý: Dùng chữ 'students' cho khớp với tên biến Controller trả về --%>
     <c:when test="${empty students}">
         <div style="text-align: center; padding: 50px; background-color: #fff; border: 1px solid #ddd; border-radius: 8px;">
             <h3 style="color: #dc3545; margin: 0;">📭 NO DATA</h3>
@@ -59,7 +62,9 @@
                 <th>Phone</th>
                 <th>Email</th>
                 <th>Address</th>
+                <c:if test="${sessionScope.account.role == 'OWNER'}">
                 <th>Func</th>
+                </c:if>
             </tr>
             <c:forEach var="student" items="${students}">
                 <tr>
@@ -72,10 +77,12 @@
                     <td><c:out value="${student.phone}"/></td>
                     <td><c:out value="${student.email}"/></td>
                     <td><c:out value="${student.address}"/></td>
+                    <c:if test="${sessionScope.account.role == 'OWNER'}">
                     <td>
                         <a href="${pageContext.request.contextPath}/studentEdit?id=${student.user_id}">Edit</a> |
                         <a href="${pageContext.request.contextPath}/studentRemove?id=${student.user_id}" onclick="return confirm('Are you sure you want to remove this student?');">Remove</a>
                     </td>
+                    </c:if>
                 </tr>
             </c:forEach>
         </table>

@@ -5,18 +5,24 @@
 package dao;
 
 import dal.DBContext;
+import dal.UtilityDAO;
 import model.User;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
  * @author admin
  */
 public class UserDAO extends DBContext {
+    private static final Logger logger = Logger.getLogger(UtilityDAO.class.getName());
+    PreparedStatement st;
+    ResultSet rs;
 
     //Hàm tìm user theo username
     public User findByUsername(String username) {
@@ -58,9 +64,9 @@ public class UserDAO extends DBContext {
         String sqlStatement = "SELECT user_id, username, password, role FROM Users WHERE username = ?";
 
         try {
-            PreparedStatement ps = connection.prepareStatement(sqlStatement);
-            ps.setString(1, username);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sqlStatement);
+            st.setString(1, username);
+            ResultSet rs = st.executeQuery();
 
             if (rs.next()) {
                 User user = new User();
@@ -72,7 +78,7 @@ public class UserDAO extends DBContext {
                 return user;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error!", e);
         }
         return null;
     }

@@ -10,6 +10,8 @@ import java.util.logging.Logger;
 
 public class UtilityDAO extends DBContext {
     private static final Logger logger = Logger.getLogger(UtilityDAO.class.getName());
+    PreparedStatement st;
+    ResultSet rs;
 
     public Utility getLatestUtility(int roomId) {
         Utility utility = null;
@@ -17,9 +19,9 @@ public class UtilityDAO extends DBContext {
         String sqlStatement = " SELECT TOP 1 electric_new, water_new FROM Utilities WHERE room_id = ? ORDER BY year DESC, month DESC";
 
         try {
-            PreparedStatement ps = connection.prepareStatement(sqlStatement);
-            ps.setInt(1, roomId);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sqlStatement);
+            st.setInt(1, roomId);
+            rs = st.executeQuery();
             if (rs.next()) {
                 utility = new Utility();
                 utility.setElectricNew(rs.getInt("electric_new"));
@@ -35,26 +37,15 @@ public class UtilityDAO extends DBContext {
     public Utility getUtilityByRoomAndDate(int roomId, int month, int year) {
         String sql = "SELECT * FROM Utilities WHERE room_id = ? AND month = ? AND year = ?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setInt(1, roomId);
-            ps.setInt(2, month);
-            ps.setInt(3, year);
+            st = connection.prepareStatement(sql);
+            st.setInt(1, roomId);
+            st.setInt(2, month);
+            st.setInt(3, year);
 
-            ResultSet rs = ps.executeQuery();
+            rs = st.executeQuery();
 
             if (rs.next()) {
-                return new Utility(
-                        rs.getInt("utility_id"),
-                        rs.getInt("room_id"),
-                        rs.getInt("month"),
-                        rs.getInt("year"),
-                        rs.getInt("electric_old"),
-                        rs.getInt("electric_new"),
-                        rs.getInt("water_old"),
-                        rs.getInt("water_new"),
-                        rs.getDouble("electric_price"),
-                        rs.getDouble("water_price")
-                );
+                return new Utility(rs.getInt("utility_id"), rs.getInt("room_id"), rs.getInt("month"), rs.getInt("year"), rs.getInt("electric_old"), rs.getInt("electric_new"), rs.getInt("water_old"), rs.getInt("water_new"), rs.getDouble("electric_price"), rs.getDouble("water_price"));
             }
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);
@@ -65,13 +56,13 @@ public class UtilityDAO extends DBContext {
     public boolean updateUtilityIndexes(int roomId, int month, int year, int electricNew, int waterNew) {
         String sql = "UPDATE Utilities SET electric_new = ?, water_new = ? WHERE room_id = ? AND month = ? AND year = ?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setInt(1, electricNew);
-            ps.setInt(2, waterNew);
-            ps.setInt(3, roomId);
-            ps.setInt(4, month);
-            ps.setInt(5, year);
-            return ps.executeUpdate() > 0;
+            st = connection.prepareStatement(sql);
+            st.setInt(1, electricNew);
+            st.setInt(2, waterNew);
+            st.setInt(3, roomId);
+            st.setInt(4, month);
+            st.setInt(5, year);
+            return st.executeUpdate() > 0;
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);
         }

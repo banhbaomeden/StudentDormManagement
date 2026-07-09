@@ -15,23 +15,23 @@ import model.Student;
 public class StudentSeachController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        String keyword =  request.getParameter("txtSearch");
+        request.getSession();
+        String keyword = request.getParameter("txtSearch");
 
-        if(keyword == null){
+        if (keyword == null) {
             keyword = "";
         }
 
         StudentDAO studentDAO = new StudentDAO();
         List<Student> foundStudent = studentDAO.searchStudentsByName(keyword.trim());
         request.setAttribute("students", foundStudent);
-        // giu lai ten da nhap
-        request.setAttribute("searchValue", keyword );
+        request.setAttribute("searchValue", keyword);
         request.getRequestDispatcher("view/studentListView.jsp").forward(request, response);
 
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
+        request.getSession();
     }
 }

@@ -15,6 +15,7 @@ import model.Student;
 public class StudentEditController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
 
         String userIdStr = request.getParameter("id");
 
@@ -42,16 +43,9 @@ public class StudentEditController extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
+        request.getSession();
         try {
             int userId = Integer.parseInt(request.getParameter("txtUserId"));
-
-            StudentDAO dao = new StudentDAO();
-            Student checkExist = dao.getStudentByUserId(userId);
-            if(checkExist == null) {
-                response.sendRedirect("studentListView?error=notfound");
-                return;
-            }
 
             String fullName = request.getParameter("txtFullName");
             String gender = request.getParameter("txtGender");
@@ -63,19 +57,29 @@ public class StudentEditController extends HttpServlet {
             String address = request.getParameter("txtAddress");
             String avatar = request.getParameter("txtAvatar");
 
-            if (cccd == null || !cccd.matches("^[0-9]{12}$")) {
-                throw new IllegalArgumentException("CCCD must contain exactly 12 digits!");
+            boolean isMissingData = (fullName == null || fullName.trim().isEmpty()) || (dobStr == null || dobStr.trim().isEmpty()) || (cccd == null || cccd.trim().isEmpty()) || (phone == null || phone.trim().isEmpty()) || (school == null || school.trim().isEmpty()) || (email == null || email.trim().isEmpty()) || (address == null || address.trim().isEmpty()) || (avatar == null || avatar.trim().isEmpty());
+
+            if (isMissingData) {
+                throw new IllegalArgumentException("Required fields cannot be left blank!");
             }
-            if (phone == null || !phone.matches("^[0-9]{10}$")) {
-                throw new IllegalArgumentException("Phone number must contain exactly 10 digits!");
+
+            if (!cccd.matches("^[0-9]{12}$")) {
+                throw new IllegalArgumentException("The citizen identification card must contain exactly 12 digits!");
+            }
+            if (!phone.matches("^[0-9]{10}$")) {
+                throw new IllegalArgumentException("The phone number must consist of exactly 10 digits!");
             }
 
             Student updatedStudent = new Student(0, userId, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar);
 
+            StudentDAO dao = new StudentDAO();
+            boolean isSuccess = dao.updateStudent(updatedStudent);
 
-            dao.updateStudent(updatedStudent);
-
-            response.sendRedirect("studentListView");
+            if (isSuccess) {
+                response.sendRedirect("studentListView");
+            } else {
+                response.sendRedirect("studentListView?error=notfound");
+            }
         } catch (IllegalArgumentException e) {
             request.setAttribute("errorMessage", e.getMessage());
             request.getRequestDispatcher("view/studentEdit.jsp").forward(request, response);

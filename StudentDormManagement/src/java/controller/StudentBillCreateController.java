@@ -17,6 +17,8 @@ import model.Utility;
 public class StudentBillCreateController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
+
         String roomIdString = request.getParameter("roomId");
 
         if (roomIdString == null || roomIdString.trim().isEmpty()) {
@@ -41,10 +43,18 @@ public class StudentBillCreateController extends HttpServlet {
             int currentYear = LocalDate.now().getYear();
             int currentMonth = LocalDate.now().getMonthValue();
 
-            if (year > currentYear) { year = currentYear; }
-            if (year == currentYear && month > currentMonth) { month = currentMonth; }
-            if (year < 2020) { year = 2020; }
-            if (month < 1 || month > 12) { month = currentMonth; }
+            if (year > currentYear) {
+                year = currentYear;
+            }
+            if (year == currentYear && month > currentMonth) {
+                month = currentMonth;
+            }
+            if (year < 2020) {
+                year = 2020;
+            }
+            if (month < 1 || month > 12) {
+                month = currentMonth;
+            }
 
             boolean isExist = billDAO.isBillExist(roomId, month, year);
 
@@ -73,7 +83,7 @@ public class StudentBillCreateController extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
+        request.getSession();
         try {
             int roomId = Integer.parseInt(request.getParameter("txtRoomId"));
             int month = Integer.parseInt(request.getParameter("txtMonth"));
@@ -93,6 +103,12 @@ public class StudentBillCreateController extends HttpServlet {
             double internetFee = Double.parseDouble(request.getParameter("numInternetFee"));
             double serviceFee = Double.parseDouble(request.getParameter("numServiceFee"));
 
+            if (electricNew < electricOld || waterNew < waterOld) {
+                request.setAttribute("errorMessage", "Error: The NEW electricity/water meter reading must not be lower than the OLD reading!");
+                request.getRequestDispatcher("view/studentBillCreate.jsp").forward(request, response);
+                return;
+            }
+
             //3.5k 1 so
             double electricPrice = 3500;
             //25k 1 khoi
@@ -111,13 +127,18 @@ public class StudentBillCreateController extends HttpServlet {
             if (isSuccess) {
                 response.sendRedirect("studentBillView");
             } else {
-                throw new ServletException("Failed to create monthly bill");
+                throw new IllegalArgumentException("Failed to create monthly bill");
             }
+        } catch (NumberFormatException e) {
+            request.setAttribute("errorMessage", "Error: The index and fee fields cannot be blank and must be integers/real numbers!");
+            request.getRequestDispatcher("view/studentBillCreate.jsp").forward(request, response);
+
         } catch (IllegalArgumentException e) {
             request.setAttribute("errorMessage", e.getMessage());
             request.getRequestDispatcher("view/studentBillCreate.jsp").forward(request, response);
+
         } catch (Exception e) {
-            request.setAttribute("errorMessage", "Something went wrong!");
+            request.setAttribute("errorMessage", "Unknown system error!");
             request.getRequestDispatcher("view/studentBillCreate.jsp").forward(request, response);
         }
     }

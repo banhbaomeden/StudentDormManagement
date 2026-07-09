@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -20,6 +21,8 @@ public class StudentBillEditController extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
+
         String billIdStr = request.getParameter("billId");
 
         if (billIdStr == null || billIdStr.isEmpty()) {
@@ -54,16 +57,17 @@ public class StudentBillEditController extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
         try {
             int billId = Integer.parseInt(request.getParameter("billId"));
             BillDAO billDAO = new BillDAO();
             Bill currentBill = billDAO.getBillById(billId);
 
-            if(currentBill == null) {
+            if (currentBill == null) {
                 response.sendRedirect("studentBillView?error=notfound");
-            return;
+                return;
             }
-            if("PAID".equals(currentBill.getStatus())) {
+            if ("PAID".equals(currentBill.getStatus())) {
                 response.sendRedirect("studentBillView?error=paid");
                 return;
             }
@@ -98,7 +102,7 @@ public class StudentBillEditController extends HttpServlet {
             billDAO.updateBillInfo(billToUpdate);
 
             UtilityDAO utilityDAO = new UtilityDAO();
-             utilityDAO.updateUtilityIndexes(roomId, currentBill.getMonth(), currentBill.getYear(), electricNew, waterNew);
+            utilityDAO.updateUtilityIndexes(roomId, currentBill.getMonth(), currentBill.getYear(), electricNew, waterNew);
 
             response.sendRedirect("studentBillView");
 

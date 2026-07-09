@@ -14,15 +14,17 @@ import java.util.logging.Logger;
 
 public class BillDAO extends DBContext {
     private static final Logger logger = Logger.getLogger(BillDAO.class.getName());
+    PreparedStatement st;
+    ResultSet rs;
 
     public double getRoomPrice(int roomId) {
         double price = 0;
         String sqlStatement = "SELECT price FROM rooms WHERE room_id = ?";
 
         try {
-            PreparedStatement ps = connection.prepareStatement(sqlStatement);
-            ps.setInt(1, roomId);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sqlStatement);
+            st.setInt(1, roomId);
+            rs = st.executeQuery();
             if (rs.next()) {
                 price = rs.getDouble("price");
             }
@@ -39,38 +41,38 @@ public class BillDAO extends DBContext {
         try {
             connection.setAutoCommit(false);
 
-            PreparedStatement psUtility = connection.prepareStatement(sqlUtility);
-            psUtility.setInt(1, utility.getRoomId());
-            psUtility.setInt(2, utility.getMonth());
-            psUtility.setInt(3, utility.getYear());
-            psUtility.setDouble(4, utility.getElectricOld());
-            psUtility.setDouble(5, utility.getElectricNew());
-            psUtility.setDouble(6, utility.getWaterOld());
-            psUtility.setDouble(7, utility.getWaterNew());
-            psUtility.setDouble(8, utility.getElectricPrice());
-            psUtility.setDouble(9, utility.getWaterPrice());
+            PreparedStatement stUtility = connection.prepareStatement(sqlUtility);
+            stUtility.setInt(1, utility.getRoomId());
+            stUtility.setInt(2, utility.getMonth());
+            stUtility.setInt(3, utility.getYear());
+            stUtility.setDouble(4, utility.getElectricOld());
+            stUtility.setDouble(5, utility.getElectricNew());
+            stUtility.setDouble(6, utility.getWaterOld());
+            stUtility.setDouble(7, utility.getWaterNew());
+            stUtility.setDouble(8, utility.getElectricPrice());
+            stUtility.setDouble(9, utility.getWaterPrice());
 
-            psUtility.executeUpdate();
+            stUtility.executeUpdate();
 
-            PreparedStatement psBill = connection.prepareStatement(sqlBill);
-            psBill.setInt(1, bill.getRoomId());
-            psBill.setInt(2, bill.getMonth());
-            psBill.setInt(3, bill.getYear());
-            psBill.setDouble(4, bill.getRoomFee());
-            psBill.setDouble(5, bill.getElectricFee());
-            psBill.setDouble(6, bill.getWaterFee());
-            psBill.setDouble(7, bill.getInternetFee());
-            psBill.setDouble(8, bill.getServiceFee());
-            psBill.setDouble(9, bill.getTotal());
+            PreparedStatement stBill = connection.prepareStatement(sqlBill);
+            stBill.setInt(1, bill.getRoomId());
+            stBill.setInt(2, bill.getMonth());
+            stBill.setInt(3, bill.getYear());
+            stBill.setDouble(4, bill.getRoomFee());
+            stBill.setDouble(5, bill.getElectricFee());
+            stBill.setDouble(6, bill.getWaterFee());
+            stBill.setDouble(7, bill.getInternetFee());
+            stBill.setDouble(8, bill.getServiceFee());
+            stBill.setDouble(9, bill.getTotal());
 
-            psBill.executeUpdate();
+            stBill.executeUpdate();
 
             connection.commit();
             return true;
         } catch (SQLException e) {
-            try{
+            try {
                 connection.rollback();
-            }catch(SQLException ex){
+            } catch (SQLException ex) {
                 logger.log(Level.SEVERE, "Database error occurred", e);
             }
             logger.log(Level.SEVERE, "Database error occurred", e);
@@ -87,18 +89,11 @@ public class BillDAO extends DBContext {
     public List<BillDetailDTO> getAllBills() {
         List<BillDetailDTO> list = new ArrayList<>();
 
-        String sqlStatement = "SELECT b.bill_id, b.month, b.year, b.status, "
-                + "b.room_fee, b.electric_fee, b.water_fee, b.internet_fee, b.service_fee, b.total, "
-                + "r.room_code, ISNULL(s.full_name, 'No Tenant') AS student_name "
-                + "FROM Bills b "
-                + "JOIN Rooms r ON b.room_id = r.room_id "
-                + "LEFT JOIN Contracts c ON r.room_id = c.room_id AND c.status = 'ACTIVE' "
-                + "LEFT JOIN Students s ON c.student_id = s.student_id "
-                + "ORDER BY b.year DESC, b.month DESC";
+        String sqlStatement = "SELECT b.bill_id, b.month, b.year, b.status, " + "b.room_fee, b.electric_fee, b.water_fee, b.internet_fee, b.service_fee, b.total, " + "r.room_code, ISNULL(s.full_name, 'No Tenant') AS student_name " + "FROM Bills b " + "JOIN Rooms r ON b.room_id = r.room_id " + "LEFT JOIN Contracts c ON r.room_id = c.room_id AND c.status = 'ACTIVE' " + "LEFT JOIN Students s ON c.student_id = s.student_id " + "ORDER BY b.year DESC, b.month DESC";
 
         try {
-            PreparedStatement ps = connection.prepareStatement(sqlStatement);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sqlStatement);
+            rs = st.executeQuery();
             while (rs.next()) {
                 BillDetailDTO dto = new BillDetailDTO();
                 dto.setBillId(rs.getInt("bill_id"));
@@ -125,10 +120,10 @@ public class BillDAO extends DBContext {
     public boolean updateBillStatus(int billId, String status) {
         String sql = "UPDATE Bills SET status = ? WHERE bill_id = ?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setString(1, status);
-            ps.setInt(2, billId);
-            return ps.executeUpdate() > 0;
+            st = connection.prepareStatement(sql);
+            st.setString(1, status);
+            st.setInt(2, billId);
+            return st.executeUpdate() > 0;
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);
         }
@@ -138,11 +133,11 @@ public class BillDAO extends DBContext {
     public boolean isBillExist(int roomId, int month, int year) {
         String sql = "SELECT 1 FROM Bills WHERE room_id = ? AND month = ? AND year = ?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setInt(1, roomId);
-            ps.setInt(2, month);
-            ps.setInt(3, year);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sql);
+            st.setInt(1, roomId);
+            st.setInt(2, month);
+            st.setInt(3, year);
+            rs = st.executeQuery();
             return rs.next(); // Có data trả về true (đã tồn tại)
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);
@@ -157,9 +152,9 @@ public class BillDAO extends DBContext {
 
         try {
             // Lấy thông tin
-            PreparedStatement psSelect = connection.prepareStatement(sqlSelect);
-            psSelect.setInt(1, billId);
-            ResultSet rs = psSelect.executeQuery();
+            st = connection.prepareStatement(sqlSelect);
+            st.setInt(1, billId);
+            rs = st.executeQuery();
 
             if (rs.next()) {
                 int roomId = rs.getInt("room_id");
@@ -189,16 +184,11 @@ public class BillDAO extends DBContext {
     public Bill getBillById(int billId) {
         String sql = "SELECT * FROM Bills WHERE bill_id = ?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setInt(1, billId);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sql);
+            st.setInt(1, billId);
+            rs = st.executeQuery();
             if (rs.next()) {
-                return new Bill(
-                        rs.getInt("bill_id"), rs.getInt("room_id"), rs.getInt("month"),
-                        rs.getInt("year"), rs.getDouble("room_fee"), rs.getDouble("electric_fee"),
-                        rs.getDouble("water_fee"), rs.getDouble("internet_fee"),
-                        rs.getDouble("service_fee"), rs.getDouble("total"), rs.getString("status")
-                );
+                return new Bill(rs.getInt("bill_id"), rs.getInt("room_id"), rs.getInt("month"), rs.getInt("year"), rs.getDouble("room_fee"), rs.getDouble("electric_fee"), rs.getDouble("water_fee"), rs.getDouble("internet_fee"), rs.getDouble("service_fee"), rs.getDouble("total"), rs.getString("status"));
             }
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);
@@ -209,14 +199,14 @@ public class BillDAO extends DBContext {
     public boolean updateBillInfo(Bill bill) {
         String sql = "UPDATE Bills SET electric_fee=?, water_fee=?, internet_fee=?, service_fee=?, total=? WHERE bill_id=?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setDouble(1, bill.getElectricFee());
-            ps.setDouble(2, bill.getWaterFee());
-            ps.setDouble(3, bill.getInternetFee());
-            ps.setDouble(4, bill.getServiceFee());
-            ps.setDouble(5, bill.getTotal());
-            ps.setInt(6, bill.getBillId());
-            return ps.executeUpdate() > 0;
+            st = connection.prepareStatement(sql);
+            st.setDouble(1, bill.getElectricFee());
+            st.setDouble(2, bill.getWaterFee());
+            st.setDouble(3, bill.getInternetFee());
+            st.setDouble(4, bill.getServiceFee());
+            st.setDouble(5, bill.getTotal());
+            st.setInt(6, bill.getBillId());
+            return st.executeUpdate() > 0;
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);
         }
@@ -226,9 +216,9 @@ public class BillDAO extends DBContext {
     public boolean isRoomExist(int roomId) {
         String sql = "SELECT 1 FROM Rooms WHERE room_id = ?";
         try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ps.setInt(1, roomId);
-            ResultSet rs = ps.executeQuery();
+            st = connection.prepareStatement(sql);
+            st.setInt(1, roomId);
+            rs = st.executeQuery();
             return rs.next(); // Trả về true nếu có phòng, false nếu phòng ma
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error occurred", e);

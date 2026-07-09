@@ -15,6 +15,8 @@ public class StudentBillPayController extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
+
         String billIdStr = request.getParameter("billId");
         String targetStatus = request.getParameter("status"); // Hứng thêm status
 
@@ -45,5 +47,6 @@ public class StudentBillPayController extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
     }
 }

@@ -14,6 +14,8 @@ import model.Bill;
 public class StudentBillDeleteController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
+
         String billIdStr = request.getParameter("billId");
 
         if (billIdStr == null || billIdStr.trim().isEmpty()) {
@@ -40,5 +42,8 @@ public class StudentBillDeleteController extends HttpServlet {
             response.sendRedirect("studentBillView");
         }
 
+    }
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.getSession();
     }
 }
