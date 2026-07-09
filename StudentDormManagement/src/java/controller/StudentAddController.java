@@ -25,7 +25,7 @@ public class StudentAddController extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
+        response.setContentType("text/html;charset=UTF-8");
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("account");
 
@@ -33,6 +33,7 @@ public class StudentAddController extends HttpServlet {
             response.sendRedirect("login.jsp");
             return;
         }
+
 
 
         try {
@@ -47,9 +48,7 @@ public class StudentAddController extends HttpServlet {
             String address = request.getParameter("txtAddress");
             String avatar = request.getParameter("txtAvatar");
 
-            Date dob = Date.valueOf(dobStr);
-
-            Student newStudent = new Student(0, userID, fullName, gender, dob, cccd, school, phone, email, address, avatar);
+            Student newStudent = new Student(0, userID, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar);
 
             StudentDAO dao = new StudentDAO();
             dao.addStudent(newStudent);

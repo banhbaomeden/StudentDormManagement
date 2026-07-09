@@ -8,8 +8,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class StudentDAO extends DBContext {
+    private static final Logger logger = Logger.getLogger(StudentDAO.class.getName());
     PreparedStatement st;
     ResultSet rs;
 
@@ -101,7 +104,7 @@ public class StudentDAO extends DBContext {
                 );
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Database error occurred", e);
         }
         return null;
     }
@@ -124,19 +127,21 @@ public class StudentDAO extends DBContext {
 
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Database error occurred", e);
         }
     }
 
     //Delete Func
-    public void removeStudent(int userId) {
+    public boolean removeStudent(int userId) {
         String sql = "DELETE FROM Students WHERE user_id = ?";
         try {
             PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, userId);
             ps.executeUpdate();
+            return true;
         } catch (SQLException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Database error occurred", e);
+            return false;
         }
     }
 
@@ -166,7 +171,7 @@ public class StudentDAO extends DBContext {
                 ));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Database error occurred", e);
         }
         return list;
     }

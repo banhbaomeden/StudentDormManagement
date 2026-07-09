@@ -17,8 +17,12 @@ public class StudentSeachController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String keyword =  request.getParameter("txtSearch");
 
+        if(keyword == null){
+            keyword = "";
+        }
+
         StudentDAO studentDAO = new StudentDAO();
-        List<Student> foundStudent = studentDAO.searchStudentsByName(keyword);
+        List<Student> foundStudent = studentDAO.searchStudentsByName(keyword.trim());
         request.setAttribute("students", foundStudent);
         // giu lai ten da nhap
         request.setAttribute("searchValue", keyword );
