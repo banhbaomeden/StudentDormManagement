@@ -3,7 +3,7 @@
     
     <!-- Trang mặc định khi truy cập project -->
     <welcome-file-list>
-        <welcome-file>login.jsp</welcome-file>
+        <welcome-file>dashboard.jsp</welcome-file>
     </welcome-file-list>
     
     <servlet>

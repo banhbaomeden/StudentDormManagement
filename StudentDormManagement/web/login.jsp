@@ -18,6 +18,7 @@
         <h1>Student Dorm Management</h1>
 
         <h2>Login Page</h2>
+        <p><a href="HomeServlet">Vao dashboard</a></p>
 
     </body>
 </html>
