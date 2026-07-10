@@ -20,6 +20,11 @@ public class StudentBillViewController extends HttpServlet {
         BillDAO billDAO = new BillDAO();
         List<BillDetailDTO> list = billDAO.getAllBills();
         request.setAttribute("billList", list);
+
+//        dal.NotificationDAO notificationDAO = new dal.NotificationDAO();
+//        List<model.Notification> notifications = notificationDAO.getAllNotifications();
+//        request.setAttribute("notifications", notifications);
+
         request.getRequestDispatcher("view/studentBillView.jsp").forward(request, response);
     }
 

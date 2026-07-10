@@ -1,119 +1,169 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Student</title>
-    <style>
-        table { border-collapse: collapse; }
-        td { padding: 8px; }
-        label { font-weight: bold; }
-        input[type="text"], input[type="date"], input[type="email"] {
-            width: 250px; padding: 5px;
-        }
-        .error { color: red; font-weight: bold; }
-        .inline-error { color: red; font-size: 12px; display: none; margin-top: 3px; }
-        .input-error { border: 2px solid red !important; outline: none; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/style.css?v=7">
 </head>
-<body>
+<body style="background-color: #fafafa;">
 
-<h2>Add New Student</h2>
+<header class="topbar">
+    <a href="${pageContext.request.contextPath}/dashboard.jsp" class="topbar-brand">DormApp</a>
 
-<p class="error"><c:out value="${errorMessage}"/></p>
+    <ul class="topbar-nav">
+        <li><a href="${pageContext.request.contextPath}/dashboard.jsp" class="topbar-link">Dashboard</a></li>
+        <li><a href="${pageContext.request.contextPath}/studentListView" class="topbar-link active">Students</a></li>
+        <li><a href="${pageContext.request.contextPath}/roomView" class="topbar-link">My Room</a></li>
+        <li><a href="${pageContext.request.contextPath}/studentBillView" class="topbar-link">My Bill</a></li>
+    </ul>
 
-<form action="${pageContext.request.contextPath}/studentAdd" method="POST" id="addForm">
-    <table>
-        <tr>
-            <td><label for="fullName">Full Name:</label></td>
-            <td><input type="text" id="fullName" name="txtFullName" value="<c:out value='${param.txtFullName}'/>" required></td>
-        </tr>
-        <tr>
-            <td><label>Gender:</label></td>
-            <td>
-                <input type="radio" id="male" name="txtGender" value="Nam" ${param.txtGender == 'Nam' || param.txtGender == null ? 'checked' : ''}><label for="male"> Male</label>
-                <input type="radio" id="female" name="txtGender" value="Nu" ${param.txtGender == 'Nu' ? 'checked' : ''}><label for="female"> Female</label>
-            </td>
-        </tr>
-        <tr>
-            <td><label for="dob">Date of Birth:</label></td>
-            <td><input type="date" id="dob" name="txtDob" value="<c:out value='${param.txtDob}'/>" required></td>
-        </tr>
-        <tr>
-            <td><label for="cccd">CCCD:</label></td>
-            <td>
-                <input type="text" id="cccd" name="txtCccd" value="<c:out value='${param.txtCccd}'/>" required placeholder="12 digits" maxlength="12">
-                <div id="cccdError" class="inline-error">CCCD must contain exactly 12 digits!</div>
-            </td>
-        </tr>
-        <tr>
-            <td><label for="school">School:</label></td>
-            <td><input type="text" id="school" name="txtSchool" value="<c:out value='${param.txtSchool}'/>" required></td>
-        </tr>
-        <tr>
-            <td><label for="phone">Phone:</label></td>
-            <td>
-                <input type="text" id="phone" name="txtPhone" value="<c:out value='${param.txtPhone}'/>" required placeholder="10 digits" maxlength="10">
-                <div id="phoneError" class="inline-error">Phone number must contain exactly 10 digits!</div>
-            </td>
-        </tr>
-        <tr>
-            <td><label for="email">Email:</label></td>
-            <td><input type="email" id="email" name="txtEmail" value="<c:out value='${param.txtEmail}'/>" required></td>
-        </tr>
-        <tr>
-            <td><label for="address">Address:</label></td>
-            <td><input type="text" id="address" name="txtAddress" value="<c:out value='${param.txtAddress}'/>" required></td>
-        </tr>
-        <tr>
-            <td><label for="avatar">Avatar:</label></td>
-            <td><input type="text" id="avatar" name="txtAvatar" value="<c:out value='${param.txtAvatar}'/>" required></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td>
-                <button type="submit" id="btnSubmit">Save Student</button>
-                <a href="${pageContext.request.contextPath}/studentListView">Cancel</a>
-            </td>
-        </tr>
-    </table>
-</form>
+    <div class="topbar-right">
+        <c:if test="${sessionScope.account.role == 'OWNER'}">
+            <div class="d-flex gap-2 me-3">
+                <a href="${pageContext.request.contextPath}/studentBillCreate" class="btn-cta" style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-file-invoice-dollar text-primary"></i> Create Bill</a>
+                <a href="${pageContext.request.contextPath}/notificationCreate" class="btn-cta" style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-bell text-warning"></i> Add Noti</a>
+                <a href="${pageContext.request.contextPath}/contractCreate" class="btn-cta" style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-file-signature text-success"></i> Contract</a>
+            </div>
+        </c:if>
 
-<script>
-    // 💡 Script bắt lỗi realtime
-    function validateInput(inputId, errorId, requiredLength) {
-        const input = document.getElementById(inputId);
-        const errorText = document.getElementById(errorId);
+        <div class="msg-wrapper">
+            <div class="icon-badge-container">
+                <i class="fas fa-comment-dots msg-icon"></i>
+                <c:if test="${not empty notifications}">
+                    <span class="msg-badge">${fn:length(notifications)}</span>
+                </c:if>
+            </div>
 
-        input.addEventListener('input', function() {
-            // Ép người dùng chỉ được nhập số
-            this.value = this.value.replace(/[^0-9]/g, '');
+            <div class="msg-menu">
+                <div class="msg-title">Your Messages
+                    <c:if test="${not empty notifications}">
+                        <span class="new-tag">${fn:length(notifications)} new</span>
+                    </c:if>
+                </div>
+                <c:choose>
+                    <c:when test="${not empty notifications}">
+                        <c:forEach var="notify" items="${notifications}" end="2" varStatus="loop">
+                            <div class="msg-item">${loop.count}. <c:out value="${notify.title}"/></div>
+                        </c:forEach>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="msg-item text-center text-muted" style="border: none;">No new messages</div>
+                    </c:otherwise>
+                </c:choose>
+                <a href="${pageContext.request.contextPath}/notificationListView" class="btn-view-all">View All Messages</a>
+            </div>
+        </div>
 
-            // Check độ dài
-            if (this.value.length !== requiredLength && this.value.length > 0) {
-                this.classList.add('input-error');
-                errorText.style.display = 'block';
-            } else {
-                this.classList.remove('input-error');
-                errorText.style.display = 'none';
-            }
-        });
-    }
+        <div class="avatar-wrapper" id="avatarDropdown">
+            <c:choose>
+                <c:when test="${not empty sessionScope.account.avatar}">
+                    <img src="${sessionScope.account.avatar}" alt="Avatar" class="user-avatar">
+                </c:when>
+                <c:otherwise>
+                    <img src="https://ui-avatars.com/api/?name=${sessionScope.account.username}&background=8b5cf6&color=fff" alt="Avatar" class="user-avatar">
+                </c:otherwise>
+            </c:choose>
+            <div class="avatar-menu">
+                <div class="avatar-profile">
+                    <div class="name">${sessionScope.account.username}</div>
+                </div>
+                <a href="${pageContext.request.contextPath}/userAccountView">My Profile</a>
+                <a href="${pageContext.request.contextPath}/LogoutServlet" class="sign-out-link">Sign Out</a>
+            </div>
+        </div>
+    </div>
+</header>
 
-    validateInput('cccd', 'cccdError', 12);
-    validateInput('phone', 'phoneError', 10);
+<main class="main-container" style="max-width: 900px;">
 
-    // 💡 Chặn luôn nút Submit nếu dữ liệu chưa chuẩn 10/12 số
-    document.getElementById('addForm').addEventListener('submit', function(e) {
-        const cccdLen = document.getElementById('cccd').value.length;
-        const phoneLen = document.getElementById('phone').value.length;
-        if (cccdLen !== 12 || phoneLen !== 10) {
-            e.preventDefault(); // Ngừng submit
-            alert("Please double check your Citizen Identification Number (12 digits) and Phone Number (10 digits)!");
-        }
-    });
-</script>
+    <div class="mb-4 d-flex align-items-center">
+        <a href="${pageContext.request.contextPath}/studentListView" class="btn btn-light border rounded-circle me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h4 class="fw-semibold mb-0" style="color: #111;">Add New Student</h4>
+    </div>
 
+    <c:if test="${not empty errorMessage}">
+        <div class="alert alert-danger shadow-sm border-0 mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> <c:out value="${errorMessage}"/>
+        </div>
+    </c:if>
+
+    <div class="card p-5 border-0 shadow-sm" style="border-radius: 15px;">
+        <form action="${pageContext.request.contextPath}/studentAdd" method="POST" id="addForm">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label for="fullName" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="fullName" name="txtFullName" value="<c:out value='${param.txtFullName}'/>" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label d-block">Gender</label>
+                    <div class="d-flex gap-4 mt-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" id="male" name="txtGender" value="Nam" ${param.txtGender == 'Nam' || param.txtGender == null ? 'checked' : ''}>
+                            <label class="form-check-label" for="male">Male</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" id="female" name="txtGender" value="Nu" ${param.txtGender == 'Nu' ? 'checked' : ''}>
+                            <label class="form-check-label" for="female">Female</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="dob" class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" name="txtDob" value="<c:out value='${param.txtDob}'/>" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="cccd" class="form-label">CCCD</label>
+                    <input type="text" class="form-control" id="cccd" name="txtCccd" value="<c:out value='${param.txtCccd}'/>" required placeholder="12 digits" maxlength="12">
+                    <div id="cccdError" class="inline-error">CCCD must contain exactly 12 digits!</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="text" class="form-control" id="phone" name="txtPhone" value="<c:out value='${param.txtPhone}'/>" required placeholder="10 digits" maxlength="10">
+                    <div id="phoneError" class="inline-error">Phone number must contain exactly 10 digits!</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="txtEmail" value="<c:out value='${param.txtEmail}'/>" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="school" class="form-label">School</label>
+                    <input type="text" class="form-control" id="school" name="txtSchool" value="<c:out value='${param.txtSchool}'/>" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="avatar" class="form-label">Avatar URL</label>
+                    <input type="text" class="form-control" id="avatar" name="txtAvatar" value="<c:out value='${param.txtAvatar}'/>" required>
+                </div>
+
+                <div class="col-12">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" class="form-control" id="address" name="txtAddress" value="<c:out value='${param.txtAddress}'/>" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 mt-5 pt-3 border-top">
+                <a href="${pageContext.request.contextPath}/studentListView" class="btn btn-light px-4" style="border-radius: 8px; font-weight: 500;">Cancel</a>
+                <button type="submit" id="btnSubmit" class="btn btn-primary px-4" style="border-radius: 8px; font-weight: 500; background-color: #8b5cf6; border: none;">
+                    <i class="fas fa-plus me-2"></i> Add Student
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+<script src="${pageContext.request.contextPath}/js/main.js?v=999"></script>
 </body>
 </html>

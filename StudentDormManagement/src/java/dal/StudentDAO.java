@@ -1,171 +1,127 @@
 package dal;
 
 import model.Student;
-
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class StudentDAO extends DBContext {
-    private static final Logger logger = Logger.getLogger(StudentDAO.class.getName());
-    PreparedStatement st;
-    ResultSet rs;
 
-    //Load func
-    public List<Student> getStudents() {
-        List<Student> studentList = new ArrayList<>();
-        String sqlStatement = "select * from Students";
-
-        try {
-            st = connection.prepareStatement(sqlStatement);
-            rs = st.executeQuery();
-            while (rs.next()) {
-
-                int student_id = rs.getInt("student_id");
-                int user_id = rs.getInt("user_id");
-                String full_name = rs.getString("full_name");
-                String gender = rs.getString("gender");
-                Date dob = rs.getDate("dob");
-                String cccd = rs.getString("cccd");
-                String school = rs.getString("school");
-                String phone = rs.getString("phone");
-                String email = rs.getString("email");
-                String address = rs.getString("address");
-                String avatar = rs.getString("avatar");
-
-                Student student = new Student(student_id, user_id, full_name, gender, dob, cccd, school, phone, email, address, avatar);
-                studentList.add(student);
+    public int countStudents(String keyword) {
+        String sql = "SELECT COUNT(*) FROM Students WHERE ? = '' OR full_name LIKE ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            String key = keyword == null ? "" : keyword.trim();
+            ps.setString(1, key);
+            ps.setString(2, "%" + key + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
             }
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "An error occurred while loading the Student list!", e);
+        } catch (Exception e) {
+            // sua ngay
+            e.printStackTrace();
         }
-        return studentList;
+        return 0;
     }
 
-    // Add func
+    public List<Student> getStudents(String keyword, int page, int pageSize) {
+        List<Student> list = new ArrayList<>();
+        String sql = "SELECT * FROM Students WHERE ? = '' OR full_name LIKE ? ORDER BY student_id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            String key = keyword == null ? "" : keyword.trim();
+            ps.setString(1, key);
+            ps.setString(2, "%" + key + "%");
+            ps.setInt(3, Math.max(page - 1, 0) * pageSize);
+            ps.setInt(4, pageSize);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapStudent(rs));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
     public boolean addStudent(Student newStudent) {
-        String sqlStatement = " INSERT INTO Students(user_id, full_name, gender, dob, cccd, school, phone, email, address, avatar) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ";
-        try {
-            st = connection.prepareStatement(sqlStatement);
-
-            st.setInt(1, newStudent.getUser_id());
-            st.setString(2, newStudent.getFull_name());
-            st.setString(3, newStudent.getGender());
-            st.setDate(4, newStudent.getDob());
-            st.setString(5, newStudent.getCccd());
-            st.setString(6, newStudent.getSchool());
-            st.setString(7, newStudent.getPhone());
-            st.setString(8, newStudent.getEmail());
-            st.setString(9, newStudent.getAddress());
-            st.setString(10, newStudent.getAvatar());
-
-            st.executeUpdate();
-            return true;
-        } catch (SQLException e){
-            logger.log(Level.SEVERE, "An error occurred while add new Student!", e);
-            return false;
+        String sql = "INSERT INTO Students(user_id, full_name, gender, dob, cccd, school, phone, email, address, avatar) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            setStudentParams(ps, newStudent);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+        return false;
     }
 
-    //Load by UserID
     public Student getStudentByUserId(int userId) {
-        String sqlStatement = "SELECT * FROM Students WHERE user_id = ?";
-        try {
-            st = connection.prepareStatement(sqlStatement);
-            st.setInt(1, userId);
-            rs = st.executeQuery();
-            if (rs.next()) {
-                return new Student(
-                        rs.getInt("student_id"),
-                        rs.getInt("user_id"),
-                        rs.getString("full_name"),
-                        rs.getString("gender"),
-                        rs.getDate("dob"),
-                        rs.getString("cccd"),
-                        rs.getString("school"),
-                        rs.getString("phone"),
-                        rs.getString("email"),
-                        rs.getString("address"),
-                        rs.getString("avatar")
-                );
+        String sql = "SELECT * FROM Students WHERE user_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapStudent(rs);
+                }
             }
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Database error occurred", e);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return null;
     }
 
-    //Update Func
     public boolean updateStudent(Student s) {
         String sql = "UPDATE Students SET full_name=?, gender=?, dob=?, cccd=?, school=?, phone=?, email=?, address=?, avatar=? WHERE user_id=?";
-        try {
-            st = connection.prepareStatement(sql);
-            st.setString(1, s.getFull_name());
-            st.setString(2, s.getGender());
-            st.setDate(3, (java.sql.Date) s.getDob());
-            st.setString(4, s.getCccd());
-            st.setString(5, s.getSchool());
-            st.setString(6, s.getPhone());
-            st.setString(7, s.getEmail());
-            st.setString(8, s.getAddress());
-            st.setString(9, s.getAvatar());
-            st.setInt(10, s.getUser_id());
-
-            st.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Database error occurred", e);
-            return false;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            setStudentParams(ps, s);
+            ps.setInt(10, s.getUser_id());
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+        return false;
     }
 
-    //Delete Func
     public boolean removeStudent(int userId) {
         String sql = "DELETE FROM Students WHERE user_id = ?";
-        try {
-            st = connection.prepareStatement(sql);
-            st.setInt(1, userId);
-            st.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Database error occurred", e);
-            return false;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+        return false;
     }
 
-    //Find Func
-    public List<Student> searchStudentsByName(String keyword) {
-        List<Student> list = new ArrayList<>();
-        // Tìm kiếm không phân biệt hoa thường với toán tử LIKE
-        String sql = "SELECT * FROM Students WHERE full_name LIKE ?";
-        try {
-            st = connection.prepareStatement(sql);
-            // Nhét dấu % vào hai đầu để tìm kiếm chứa ký tự đó
-            st.setString(1, "%" + keyword + "%");
-            rs = st.executeQuery();
-            while (rs.next()) {
-                list.add(new Student(
-                        rs.getInt("student_id"),
-                        rs.getInt("user_id"),
-                        rs.getString("full_name"),
-                        rs.getString("gender"),
-                        rs.getDate("dob"),
-                        rs.getString("cccd"),
-                        rs.getString("school"),
-                        rs.getString("phone"),
-                        rs.getString("email"),
-                        rs.getString("address"),
-                        rs.getString("avatar")
-                ));
-            }
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Database error occurred", e);
-        }
-        return list;
+    private void setStudentParams(PreparedStatement ps, Student s) throws Exception {
+        ps.setInt(1, s.getUser_id());
+        ps.setString(2, s.getFull_name());
+        ps.setString(3, s.getGender());
+        ps.setDate(4, s.getDob());
+        ps.setString(5, s.getCccd());
+        ps.setString(6, s.getSchool());
+        ps.setString(7, s.getPhone());
+        ps.setString(8, s.getEmail());
+        ps.setString(9, s.getAddress());
+        ps.setString(10, s.getAvatar());
+    }
+
+    private Student mapStudent(ResultSet rs) throws Exception {
+        return new Student(
+                rs.getInt("student_id"),
+                rs.getInt("user_id"),
+                rs.getString("full_name"),
+                rs.getString("gender"),
+                rs.getDate("dob"),
+                rs.getString("cccd"),
+                rs.getString("school"),
+                rs.getString("phone"),
+                rs.getString("email"),
+                rs.getString("address"),
+                rs.getString("avatar")
+        );
     }
 }

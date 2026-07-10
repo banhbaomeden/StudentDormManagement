@@ -2,9 +2,11 @@ package controller;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List; // Thêm import này
 
 import dal.BillDAO;
 import dal.UtilityDAO;
+import dao.RoomDAO; // Thêm import RoomDAO nếu em có
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -12,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Bill;
 import model.Utility;
+import model.Room; // Thêm import Room nếu em có
 
 @WebServlet(name = "StudentBillCreateController", urlPatterns = {"/studentBillCreate"})
 public class StudentBillCreateController extends HttpServlet {
@@ -19,20 +22,22 @@ public class StudentBillCreateController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.getSession();
 
-        String roomIdString = request.getParameter("roomId");
+        BillDAO billDAO = new BillDAO();
 
-        if (roomIdString == null || roomIdString.trim().isEmpty()) {
-            response.sendRedirect("studentBillView?error=notfound");
-            return;
-        }
+        RoomDAO roomDAO = new RoomDAO();
+        List<Room> allRooms = roomDAO.getRooms("", "RENTED", 1, 1000);
+        request.setAttribute("roomList", allRooms);
+
+        String roomIdString = request.getParameter("roomId");
+        int roomId = 0;
 
         try {
-            int roomId = Integer.parseInt(roomIdString);
-            BillDAO billDAO = new BillDAO();
-
-            if (!billDAO.isRoomExist(roomId)) {
-                response.sendRedirect("studentBillView?error=notfound");
-                return;
+            if (roomIdString != null && !roomIdString.trim().isEmpty()) {
+                roomId = Integer.parseInt(roomIdString);
+                if (!billDAO.isRoomExist(roomId)) {
+                    response.sendRedirect("studentBillView?error=notfound");
+                    return;
+                }
             }
 
             String monthStr = request.getParameter("month");
@@ -56,24 +61,29 @@ public class StudentBillCreateController extends HttpServlet {
                 month = currentMonth;
             }
 
-            boolean isExist = billDAO.isBillExist(roomId, month, year);
-
-            UtilityDAO utilityDAO = new UtilityDAO();
-            Utility lastMonthUtility = utilityDAO.getLatestUtility(roomId);
+            boolean isExist = false;
             Utility templateUtility = new Utility();
-            if (lastMonthUtility != null) {
-                templateUtility.setElectricOld(lastMonthUtility.getElectricNew());
-                templateUtility.setWaterOld(lastMonthUtility.getWaterNew());
-            } else {
-                templateUtility.setElectricOld(0);
-                templateUtility.setWaterOld(0);
+
+            // CHỈ XỬ LÝ ĐIỆN NƯỚC KHI ĐÃ CHỌN ROOM
+            if (roomId > 0) {
+                isExist = billDAO.isBillExist(roomId, month, year);
+                UtilityDAO utilityDAO = new UtilityDAO();
+                Utility lastMonthUtility = utilityDAO.getLatestUtility(roomId);
+
+                if (lastMonthUtility != null) {
+                    templateUtility.setElectricOld(lastMonthUtility.getElectricNew());
+                    templateUtility.setWaterOld(lastMonthUtility.getWaterNew());
+                } else {
+                    templateUtility.setElectricOld(0);
+                    templateUtility.setWaterOld(0);
+                }
             }
 
-            request.setAttribute("roomId", roomId);
+            request.setAttribute("roomId", roomId); // Có thể là 0 nếu chưa chọn
             request.setAttribute("month", month);
             request.setAttribute("year", year);
             request.setAttribute("utility", templateUtility);
-            request.setAttribute("isExist", isExist); // 💡 Cờ quan trọng để làm xám form
+            request.setAttribute("isExist", isExist);
 
             request.getRequestDispatcher("view/studentBillCreate.jsp").forward(request, response);
         } catch (NumberFormatException e) {
@@ -86,6 +96,14 @@ public class StudentBillCreateController extends HttpServlet {
         request.getSession();
         try {
             int roomId = Integer.parseInt(request.getParameter("txtRoomId"));
+
+            // 💡 CHECK LUÔN Ở ĐÂY NẾU CHƯA CHỌN PHÒNG MÀ BẤM SUBMIT
+            if (roomId <= 0) {
+                request.setAttribute("errorMessage", "Error: You must select a room first!");
+                request.getRequestDispatcher("view/studentBillCreate.jsp").forward(request, response);
+                return;
+            }
+
             int month = Integer.parseInt(request.getParameter("txtMonth"));
             int year = Integer.parseInt(request.getParameter("txtYear"));
 
@@ -109,9 +127,7 @@ public class StudentBillCreateController extends HttpServlet {
                 return;
             }
 
-            //3.5k 1 so
             double electricPrice = 3500;
-            //25k 1 khoi
             double waterPrice = 25000;
 
             double electricFee = (electricNew - electricOld) * electricPrice;

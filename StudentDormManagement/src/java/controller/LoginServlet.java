@@ -45,6 +45,7 @@ public class LoginServlet extends HttpServlet {
 
                 if (studentInfo == null) {
                     // Sinh viên mới tinh -> Ép sang trang điền thông tin
+
                     response.sendRedirect(request.getContextPath() + "/studentAdd");
                 } else {
                     // Đã có thông tin -> Cho vào Dashboard
