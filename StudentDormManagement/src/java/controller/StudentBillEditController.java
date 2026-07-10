@@ -43,6 +43,9 @@ public class StudentBillEditController extends HttpServlet {
                 UtilityDAO utilityDAO = new UtilityDAO();
                 Utility utility = utilityDAO.getUtilityByRoomAndDate(bill.getRoomId(), bill.getMonth(), bill.getYear());
 
+                String roomCode = billDAO.getRoomCodeById(bill.getRoomId());
+                request.setAttribute("roomCode", roomCode);
+
                 request.setAttribute("bill", bill);
                 request.setAttribute("utility", utility);
                 request.setAttribute("isEdit", true);

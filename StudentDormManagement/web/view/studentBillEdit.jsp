@@ -115,8 +115,9 @@
 
             <div class="row g-4">
                 <div class="col-md-6">
-                    <label class="form-label" style="font-weight: 600;">Room ID</label>
-                    <input type="number" class="form-control bg-light" name="txtRoomId" value="${bill.roomId}" readonly style="cursor: not-allowed;">
+                    <label class="form-label" style="font-weight: 600;">Room Code</label>
+                    <input type="hidden" name="txtRoomId" value="${bill.roomId}">
+                    <input type="text" class="form-control bg-light" value="${roomCode}" readonly style="cursor: not-allowed; font-weight: bold; color: #8b5cf6;">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" style="font-weight: 600;">Period (Month/Year)</label>

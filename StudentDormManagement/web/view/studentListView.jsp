@@ -117,13 +117,21 @@
     <div class="d-flex justify-content-between align-items-center mb-4 header-controls">
         <h4 class="fw-semibold mb-0" style="color: #111;">Student Management</h4>
 
-        <form action="${pageContext.request.contextPath}/studentListView" method="GET" class="search-form">
-            <div class="search-box">
-                <input type="text" name="txtSearch" placeholder="Search students..."
-                       value="<c:out value='${searchValue}'/>">
-                <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
-            </div>
-        </form>
+        <div class="d-flex align-items-center gap-3">
+            <c:if test="${sessionScope.account.role == 'OWNER'}">
+                <a href="${pageContext.request.contextPath}/studentAdd" class="btn btn-primary shadow-sm" style="background-color: #8b5cf6; border: none; font-weight: 500; border-radius: 8px; white-space: nowrap;">
+                    <i class="fas fa-user-plus me-2"></i> Assign Student Profile
+                </a>
+            </c:if>
+
+            <form action="${pageContext.request.contextPath}/studentListView" method="GET" class="search-form mb-0">
+                <div class="search-box">
+                    <input type="text" name="txtSearch" placeholder="Search students..."
+                           value="<c:out value='${searchValue}'/>">
+                    <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div class="card p-4">

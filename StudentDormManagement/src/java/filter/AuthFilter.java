@@ -68,6 +68,33 @@ public class AuthFilter implements Filter {
             return;
         }
 
+        // 🛡️ BẮT ĐẦU ÉP TRANG CHO SINH VIÊN CHƯA CÓ PROFILE
+        if (!isOwner) {
+            Boolean hasProfile = (Boolean) session.getAttribute("hasProfile");
+
+            if (hasProfile == null) {
+                dal.StudentDAO studentDAO = new dal.StudentDAO();
+                // Ép kiểm tra chuẩn xác theo đúng ID tài khoản đang login
+                hasProfile = (studentDAO.getStudentByUserId(currentUser.getUserId()) != null);
+                session.setAttribute("hasProfile", hasProfile);
+            }
+
+            // Kiểm tra trang hiện tại
+            boolean isProfilePage = uri.contains("/studentadd");
+            boolean isLogoutPage = uri.contains("/logoutservlet");
+
+            // NẾU CHƯA CÓ PROFILE
+            if (!hasProfile) {
+                // Nếu đang cố tình vào bất kỳ trang nào khác ngoài trang nhập Profile và Đăng xuất
+                if (!isProfilePage && !isLogoutPage) {
+                    // Ép văng về trang nhập form và mang theo cờ báo lỗi noprofile
+                    res.sendRedirect(req.getContextPath() + "/studentAdd?error=noprofile");
+                    return;
+                }
+            }
+        }
+
+
         // Hợp lệ toàn bộ -> Mở cổng
         chain.doFilter(request, response);
     }

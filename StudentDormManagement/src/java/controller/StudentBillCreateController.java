@@ -2,11 +2,11 @@ package controller;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.List; // Thêm import này
+import java.util.List;
 
 import dal.BillDAO;
 import dal.UtilityDAO;
-import dao.RoomDAO; // Thêm import RoomDAO nếu em có
+import dao.RoomDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,7 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Bill;
 import model.Utility;
-import model.Room; // Thêm import Room nếu em có
+import model.Room;
 
 @WebServlet(name = "StudentBillCreateController", urlPatterns = {"/studentBillCreate"})
 public class StudentBillCreateController extends HttpServlet {
@@ -39,7 +39,7 @@ public class StudentBillCreateController extends HttpServlet {
         try {
             if (roomIdString != null && !roomIdString.trim().isEmpty()) {
                 roomId = Integer.parseInt(roomIdString);
-                if (!billDAO.isRoomExist(roomId)) {
+                if (roomId > 0 && !billDAO.isRoomExist(roomId)) {
                     response.sendRedirect("studentBillView?error=notfound");
                     return;
                 }

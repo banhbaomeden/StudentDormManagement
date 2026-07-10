@@ -136,7 +136,9 @@
                                 <td><strong>#${noti.notification_id}</strong></td>
                                 <td class="fw-bold" style="color: #444;">${noti.title}</td>
                                 <td>
-                                    <div style="max-width: 350px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${noti.content}">
+                                    <div style="max-width: 350px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;"
+                                         title="Click to view full content"
+                                         onclick="this.style.whiteSpace = this.style.whiteSpace === 'nowrap' ? 'normal' : 'nowrap';">
                                             ${noti.content}
                                     </div>
                                 </td>

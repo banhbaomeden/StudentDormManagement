@@ -19,16 +19,17 @@ public class StudentAddController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("account");
+        StudentDAO studentDao = new StudentDAO();
 
         if ("STUDENT".equalsIgnoreCase(currentUser.getRole())) {
-            StudentDAO dao = new StudentDAO();
-            Student existingStudent = dao.getStudentByUserId(currentUser.getUserId());
-
+            Student existingStudent = studentDao.getStudentByUserId(currentUser.getUserId());
             if (existingStudent != null) {
-                // -> DASHBOARD
+                session.setAttribute("hasProfile", true);
                 response.sendRedirect(request.getContextPath() + "/dashboard.jsp?msg=already_updated");
                 return;
             }
+        } else if ("OWNER".equalsIgnoreCase(currentUser.getRole())) {
+            request.setAttribute("unassignedUsers", studentDao.getUnassignedUsers());
         }
         request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
     }
@@ -37,26 +38,34 @@ public class StudentAddController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("account");
+        StudentDAO studentDao = new StudentDAO();
+
+        int targetUserId;
 
         if ("STUDENT".equalsIgnoreCase(currentUser.getRole())) {
-            StudentDAO dao = new StudentDAO();
-            Student existingStudent = dao.getStudentByUserId(currentUser.getUserId());
-
+            Student existingStudent = studentDao.getStudentByUserId(currentUser.getUserId());
             if (existingStudent != null) {
-                // -> DASHBOARD
                 response.sendRedirect(request.getContextPath() + "/dashboard.jsp?msg=already_updated");
                 return;
             }
+            targetUserId = currentUser.getUserId();
+        } else {
+            // Chủ trọ thì lấy ID từ cái Dropdown họ chọn trên giao diện
+            String selectedUser = request.getParameter("targetUserId");
+            if (selectedUser == null || selectedUser.trim().isEmpty()) {
+                request.setAttribute("errorMessage", "Error: You must select a student account!");
+                // Trả lại list để form không bị lỗi mờ dropdown
+                request.setAttribute("unassignedUsers", studentDao.getUnassignedUsers());
+                request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
+                return;
+
+            }
+            targetUserId = Integer.parseInt(selectedUser);
         }
 
+
         try {
-            int userId = currentUser.getUserId();
-            StudentDAO studentDao = new StudentDAO();
-            Student student = studentDao.getStudentByUserId(userId);
-            if (student == null || "INACTIVE".equals(student.getStatus())) {
-                response.sendRedirect(request.getContextPath() + "/studentListView?error=constraint");
-                return;
-            }
+
 
             String fullName = request.getParameter("txtFullName");
             String gender = request.getParameter("txtGender");
@@ -67,7 +76,7 @@ public class StudentAddController extends HttpServlet {
             String email = request.getParameter("txtEmail");
             String address = request.getParameter("txtAddress");
             String avatar = request.getParameter("txtAvatar");
-            String status = request.getParameter("status");
+            String status = "ACTIVE";
 
             boolean isMissingData = (fullName == null || fullName.trim().isEmpty()) || (dobStr == null || dobStr.trim().isEmpty()) || (cccd == null || cccd.trim().isEmpty()) || (school == null || school.trim().isEmpty()) || (phone == null || phone.trim().isEmpty()) || (email == null || email.trim().isEmpty()) || (address == null || address.trim().isEmpty());
 
@@ -77,14 +86,21 @@ public class StudentAddController extends HttpServlet {
                 return;
             }
 
-            Student newStudent = new Student(0, userId, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar, status);
+            int userId = currentUser.getUserId();
+
+            Student newStudent = new Student(0, targetUserId, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar, status);
 
             boolean isSuccess = studentDao.addStudent(newStudent);
 
+
             if (isSuccess) {
+                if ("STUDENT".equalsIgnoreCase(currentUser.getRole())) {
+                    session.setAttribute("hasProfile", true);
+                }
                 response.sendRedirect("studentListView");
             } else {
-                request.setAttribute("errorMessage", "Add failed! Student data might already exist or a system error occurred.");
+                request.setAttribute("errorMessage", "Add failed! System error occurred.");
+                if("OWNER".equalsIgnoreCase(currentUser.getRole())) request.setAttribute("unassignedUsers", studentDao.getUnassignedUsers());
                 request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
             }
 
@@ -94,6 +110,7 @@ public class StudentAddController extends HttpServlet {
 
         } catch (Exception e) {
             request.setAttribute("errorMessage", "Invalid Input!");
+            if("OWNER".equalsIgnoreCase(currentUser.getRole())) request.setAttribute("unassignedUsers", studentDao.getUnassignedUsers());
             request.getRequestDispatcher("view/studentAdd.jsp").forward(request, response);
         }
     }

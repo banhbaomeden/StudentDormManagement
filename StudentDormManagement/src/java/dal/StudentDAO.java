@@ -1,7 +1,6 @@
 package dal;
 
 import model.Student;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -25,7 +24,6 @@ public class StudentDAO extends DBContext {
         return 0;
     }
 
-    // Nhớ đổi chữ ký hàm, thêm sortCol và sortDir
     public List<Student> getStudents(String keyword, int page, int pageSize, String sortCol, String sortDir) {
         List<Student> list = new ArrayList<>();
 
@@ -114,7 +112,7 @@ public class StudentDAO extends DBContext {
             ps.setInt(1, userId);
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "Error soft-removing student", e);
+            logger.log(Level.SEVERE, "Error removing student", e);
         }
         return false;
     }
@@ -138,5 +136,24 @@ public class StudentDAO extends DBContext {
                 rs.getString("school"), rs.getString("phone"), rs.getString("email"),
                 rs.getString("address"), rs.getString("avatar"), rs.getString("status")
         );
+    }
+
+    public List<model.User> getUnassignedUsers() {
+        List<model.User> list = new ArrayList<>();
+        // Tìm các User là STUDENT và ID chưa tồn tại trong bảng Students
+        String sql = "SELECT * FROM Users WHERE role = 'STUDENT' AND user_id NOT IN (SELECT user_id FROM Students WHERE user_id IS NOT NULL)";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                model.User u = new model.User();
+                u.setUserId(rs.getInt("user_id"));
+                u.setUsername(rs.getString("username"));
+                list.add(u);
+            }
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error!", e);
+        }
+        return list;
     }
 }

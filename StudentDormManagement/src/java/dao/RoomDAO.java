@@ -147,7 +147,7 @@ public class RoomDAO extends DBContext {
         room.setCapacity(rs.getInt("capacity"));
         room.setPrice(rs.getDouble("price"));
         room.setStatus(rs.getString("status"));
-        room.setImagePath(rs.getString("image_path"));
+//        room.setImagePath(rs.getString("image_path"));
         return room;
     }
 }

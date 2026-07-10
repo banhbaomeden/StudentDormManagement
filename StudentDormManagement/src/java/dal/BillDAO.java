@@ -270,4 +270,55 @@ public class BillDAO extends DBContext {
         }
         return false;
     }
+    public String getRoomCodeById(int roomId) {
+        String sql = "SELECT room_code FROM Rooms WHERE room_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("room_code");
+                }
+            }
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Error getting room code", e);
+        }
+        return "Unknown";
+    }
+
+    public List<BillDetailDTO> getBillsByStudentUserId(int userId) {
+        List<BillDetailDTO> list = new ArrayList<>();
+        String sql = "SELECT b.bill_id, b.month, b.year, b.status, b.room_fee, b.electric_fee, b.water_fee, " +
+                "b.internet_fee, b.service_fee, b.total, r.room_code, s.full_name AS student_name " +
+                "FROM Bills b " +
+                "JOIN Rooms r ON b.room_id = r.room_id " +
+                "JOIN Contracts c ON r.room_id = c.room_id AND c.status = 'ACTIVE' " +
+                "JOIN Students s ON c.contract_id = s.student_id " + // Hoặc c.student_id tùy cấu trúc FK của bạn
+                "WHERE s.user_id = ? " +
+                "ORDER BY b.year DESC, b.month DESC";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    BillDetailDTO dto = new BillDetailDTO();
+                    dto.setBillId(rs.getInt("bill_id"));
+                    dto.setMonth(rs.getInt("month"));
+                    dto.setYear(rs.getInt("year"));
+                    dto.setStatus(rs.getString("status"));
+                    dto.setRoomFee(rs.getDouble("room_fee"));
+                    dto.setElectricFee(rs.getDouble("electric_fee"));
+                    dto.setWaterFee(rs.getDouble("water_fee"));
+                    dto.setInternetFee(rs.getDouble("internet_fee"));
+                    dto.setServiceFee(rs.getDouble("service_fee"));
+                    dto.setTotal(rs.getDouble("total"));
+                    dto.setRoomCode(rs.getString("room_code"));
+                    dto.setStudentName(rs.getString("student_name"));
+                    list.add(dto);
+                }
+            }
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Error getting student bills", e);
+        }
+        return list;
+    }
 }

@@ -1,36 +1,4 @@
 /* ==========================================
-   1. TABLE SORTING LOGIC (Dùng cho List)
-   ========================================== */
-// function sortTable(n) {
-//     var table = document.getElementById("studentTable");
-//     if (!table) return;
-//
-//     var tbody = table.querySelector('tbody');
-//     var rows = Array.from(tbody.querySelectorAll('tr'));
-//     var dir = table.getAttribute("data-dir") === "asc" ? "desc" : "asc";
-//     table.setAttribute("data-dir", dir);
-//
-//     rows.sort(function (a, b) {
-//         var valA = a.cells[n].innerText.trim().toLowerCase();
-//         var valB = b.cells[n].innerText.trim().toLowerCase();
-//
-//         var numA = parseFloat(valA.replace(/[^0-9.-]+/g, ""));
-//         var numB = parseFloat(valB.replace(/[^0-9.-]+/g, ""));
-//
-//         if (!isNaN(numA) && !isNaN(numB)) {
-//             return dir === "asc" ? numA - numB : numB - numA;
-//         }
-//         return dir === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
-//     });
-//
-//     table.style.opacity = '0.3';
-//     setTimeout(() => {
-//         rows.forEach(row => tbody.appendChild(row));
-//         table.style.opacity = '1';
-//     }, 200);
-// }
-
-/* ==========================================
    2. FORM VALIDATION (Dùng chung cho Add/Edit Student)
    ========================================== */
 function validateInput(inputId, errorId, requiredLength) {
@@ -125,15 +93,21 @@ document.addEventListener("DOMContentLoaded", function () {
             monthInput.value = m;
             yearInput.value = y;
 
+            // FIX LỖI: Nếu chưa chọn phòng (r == "0") thì CHỈ ĐỔI SỐ trên giao diện, KHÔNG reload server
+            if (r === "0") {
+                return;
+            }
+
             // Dùng setTimeout cực ngắn để thả giao diện ra trước khi reload
             setTimeout(function () {
                 window.location.href = baseUrl + "?roomId=" + r + "&month=" + m + "&year=" + y;
             }, 50);
         }
 
-        // Bắt lỗi mũi tên tăng giảm số lượng
-        monthInput.addEventListener("input", validateAndReload);
-        yearInput.addEventListener("input", validateAndReload);
+        // FIX LỖI: Dùng 'change' thay vì 'input'.
+        // 'change' chỉ kích hoạt khi người dùng gõ xong và click ra ngoài, hoặc bấm mũi tên xong.
+        monthInput.addEventListener("change", validateAndReload);
+        yearInput.addEventListener("change", validateAndReload);
         roomSelect.addEventListener("change", validateAndReload);
     }
 });

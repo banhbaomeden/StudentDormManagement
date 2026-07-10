@@ -1,19 +1,13 @@
 package controller;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-
 import dal.NotificationDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import model.Notification;
-import model.User;
 
 @WebServlet(name = "NotificationCreateController", urlPatterns = {"/notificationCreate"})
 public class NotificationCreateController extends HttpServlet {
