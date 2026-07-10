@@ -36,8 +36,10 @@
         <div class="msg-wrapper">
             <div class="icon-badge-container">
                 <i class="fas fa-comment-dots msg-icon"></i>
-                <c:if test="${not empty notifications}">
-                    <span class="msg-badge">${fn:length(notifications)}</span>
+
+                <c:set var="notiCount" value="${fn:length(notifications)}" />
+                <c:if test="${notiCount > 0}">
+                    <span class="msg-badge">${notiCount > 99 ? '99+' : notiCount}</span>
                 </c:if>
             </div>
             <div class="msg-menu">
@@ -104,41 +106,79 @@
         </div>
     </c:if>
 
-    <c:choose>
-        <c:when test="${empty notifications}">
-            <div class="card p-5 border-0 shadow-sm text-center" style="border-radius: 12px;">
-                <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
-                <h5 class="text-secondary">All caught up!</h5>
-                <p class="text-muted mb-0">No announcements have been made yet.</p>
-            </div>
-        </c:when>
+    <div class="card p-4 border-0 shadow-sm" style="border-radius: 12px;">
+        <c:choose>
+            <c:when test="${empty pagedNotifications}">
+                <div class="text-center py-5">
+                    <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                    <h5 class="text-secondary">All caught up!</h5>
+                    <p class="text-muted mb-0">No announcements have been made yet.</p>
+                </div>
+            </c:when>
 
-        <c:otherwise>
-            <div class="noti-list">
-                <c:forEach items="${notifications}" var="noti">
-                    <div class="noti-item">
-                        <div class="noti-content flex-grow-1 pe-3">
-                            <h4 class="noti-title">${noti.title}</h4>
-                            <div class="noti-time">
-                                <i class="far fa-clock me-1"></i>
-                                <fmt:formatDate value="${noti.created_at}" pattern="dd/MM/yyyy - HH:mm" />
-                            </div>
-                            <p class="noti-text">${noti.content}</p>
-                        </div>
+            <c:otherwise>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th width="5%">ID</th>
+                            <th width="25%">Title</th>
+                            <th width="45%">Content</th>
+                            <th width="15%">Time</th>
+                            <c:if test="${sessionScope.account.role == 'OWNER'}">
+                                <th width="10%" class="text-center">Action</th>
+                            </c:if>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <c:forEach items="${pagedNotifications}" var="noti">
+                            <tr>
+                                <td><strong>#${noti.notification_id}</strong></td>
+                                <td class="fw-bold" style="color: #444;">${noti.title}</td>
+                                <td>
+                                    <div style="max-width: 350px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${noti.content}">
+                                            ${noti.content}
+                                    </div>
+                                </td>
+                                <td style="font-size: 13px; color: #777;">
+                                    <fmt:formatDate value="${noti.created_at}" pattern="dd/MM/yyyy - HH:mm" />
+                                </td>
+                                <c:if test="${sessionScope.account.role == 'OWNER'}">
+                                    <td class="text-center">
+                                        <a href="${pageContext.request.contextPath}/notificationRemove?notificationId=${noti.notification_id}"
+                                           class="btn btn-sm btn-light border text-danger"
+                                           onclick="return confirm('Delete this notification?');">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </td>
+                                </c:if>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
+                <c:if test="${totalPages > 1}">
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-end mb-0">
+                            <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                                <a class="page-link" href="?page=${currentPage - 1}">Previous</a>
+                            </li>
 
-                        <c:if test="${sessionScope.account.role == 'OWNER'}">
-                            <a href="${pageContext.request.contextPath}/notificationRemove?notificationId=${noti.notification_id}"
-                               class="btn btn-sm btn-light border text-danger"
-                               onclick="return confirm('Are you sure you want to delete this notification?');"
-                               title="Delete">
-                                <i class="fas fa-trash-alt"></i>
-                            </a>
-                        </c:if>
-                    </div>
-                </c:forEach>
-            </div>
-        </c:otherwise>
-    </c:choose>
+                            <c:forEach begin="1" end="${totalPages}" var="i">
+                                <li class="page-item ${currentPage == i ? 'active' : ''}">
+                                    <a class="page-link" href="?page=${i}">${i}</a>
+                                </li>
+                            </c:forEach>
+
+                            <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                                <a class="page-link" href="?page=${currentPage + 1}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </c:if>
+            </c:otherwise>
+        </c:choose>
+    </div>
 
 </main>
 

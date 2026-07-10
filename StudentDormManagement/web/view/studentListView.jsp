@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="en">
@@ -38,9 +39,14 @@
 
         <c:if test="${sessionScope.account.role == 'OWNER'}">
             <div class="d-flex gap-2 me-3">
-                <a href="${pageContext.request.contextPath}/studentBillCreate" class="btn-cta" style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-file-invoice-dollar text-primary"></i> Create Bill</a>
-                <a href="${pageContext.request.contextPath}/notificationCreate" class="btn-cta" style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-bell text-warning"></i> Add Noti</a>
-                <a href="${pageContext.request.contextPath}/contractCreate" class="btn-cta" style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-file-signature text-success"></i> Contract</a>
+                <a href="${pageContext.request.contextPath}/studentBillCreate" class="btn-cta"
+                   style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-file-invoice-dollar text-primary"></i>
+                    Create Bill</a>
+                <a href="${pageContext.request.contextPath}/notificationCreate" class="btn-cta"
+                   style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-bell text-warning"></i> Add Noti</a>
+                <a href="${pageContext.request.contextPath}/contractCreate" class="btn-cta"
+                   style="padding: 6px 12px; font-size: 13px;"><i class="fas fa-file-signature text-success"></i>
+                    Contract</a>
             </div>
         </c:if>
 
@@ -134,14 +140,32 @@
                 <div class="table-responsive">
                     <table id="studentTable" class="table table-hover align-middle">
                         <thead class="table-light">
+                        <c:set var="toggleDir" value="${sortDir == 'ASC' ? 'DESC' : 'ASC'}"/>
+
                         <tr>
-                            <th>ID <i class="fas fa-sort text-muted ms-1" onclick="sortTable(0)"
-                                      style="cursor: pointer;"></i></th>
-                            <th>Full Name <i class="fas fa-sort text-muted ms-1" onclick="sortTable(1)"
-                                             style="cursor: pointer;"></i></th>
-                            <th>Gender <i class="fas fa-sort text-muted ms-1" onclick="sortTable(2)"
-                                          style="cursor: pointer;"></i></th>
+                            <th>
+                                <a href="?txtSearch=<c:url value='${searchValue}'/>&page=${currentPage}&sortCol=student_id&sortDir=${sortCol == 'student_id' ? toggleDir : 'ASC'}"
+                                   class="text-dark text-decoration-none">
+                                    ID <i
+                                        class="fas fa-sort${sortCol == 'student_id' ? (sortDir == 'ASC' ? '-up' : '-down') : ''} text-muted ms-1"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a href="?txtSearch=<c:url value='${searchValue}'/>&page=${currentPage}&sortCol=full_name&sortDir=${sortCol == 'full_name' ? toggleDir : 'ASC'}"
+                                   class="text-dark text-decoration-none">
+                                    Full Name <i
+                                        class="fas fa-sort${sortCol == 'full_name' ? (sortDir == 'ASC' ? '-up' : '-down') : ''} text-muted ms-1"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a href="?txtSearch=<c:url value='${searchValue}'/>&page=${currentPage}&sortCol=gender&sortDir=${sortCol == 'gender' ? toggleDir : 'ASC'}"
+                                   class="text-dark text-decoration-none">
+                                    Gender <i
+                                        class="fas fa-sort${sortCol == 'gender' ? (sortDir == 'ASC' ? '-up' : '-down') : ''} text-muted ms-1"></i>
+                                </a>
+                            </th>
                             <th>D.O.B</th>
+
                             <c:if test="${sessionScope.account.role == 'OWNER'}">
                                 <th>CCCD</th>
                             </c:if>
@@ -156,21 +180,16 @@
                         </thead>
                         <tbody>
                         <c:forEach var="student" items="${students}">
-                            <tr>
+                            <c:set var="isInactive" value="${student.status == 'INACTIVE'}"/>
+
+                            <tr style="${isInactive ? 'opacity: 0.5; background-color: #f1f3f5;' : ''}">
                                 <td><strong>#<c:out value="${student.student_id}"/></strong></td>
-                                <td><c:out value="${student.full_name}"/></td>
                                 <td>
-                                    <c:choose>
-                                        <c:when test="${student.gender == 'Nu' || student.gender == 'Nữ'}">
-                                            <span class="badge bg-info text-dark rounded-pill px-3"><c:out
-                                                    value="${student.gender}"/></span>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <span style="font-weight: 500; color: #555;"><c:out
-                                                    value="${student.gender}"/></span>
-                                        </c:otherwise>
-                                    </c:choose>
+                                    <c:if test="${isInactive}"><span
+                                            class="badge bg-secondary me-1">INACTIVE</span></c:if>
+                                    <c:out value="${student.full_name}"/>
                                 </td>
+                                <td><c:out value="${student.gender}"/></td>
                                 <td><c:out value="${student.dob}"/></td>
                                 <c:if test="${sessionScope.account.role == 'OWNER'}">
                                     <td><c:out value="${student.cccd}"/></td>
@@ -186,13 +205,24 @@
                                         </div>
                                     </td>
                                     <td class="text-center text-nowrap">
-                                        <a href="${pageContext.request.contextPath}/studentEdit?id=${student.user_id}"
-                                           class="btn btn-sm btn-light border me-1"><i
-                                                class="fas fa-edit text-warning"></i></a>
-                                        <a href="${pageContext.request.contextPath}/studentRemove?id=${student.user_id}"
-                                           class="btn btn-sm btn-light border"
-                                           onclick="return confirm('Remove this student?');"><i
-                                                class="fas fa-trash-alt text-danger"></i></a>
+                                        <c:choose>
+                                            <c:when test="${isInactive}">
+                                                <a href="${pageContext.request.contextPath}/studentRestore?id=${student.user_id}"
+                                                   class="btn btn-sm btn-success border shadow-sm"
+                                                   onclick="return confirm('Restore this student?');">
+                                                    <i class="fas fa-undo"></i> Undo
+                                                </a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <a href="${pageContext.request.contextPath}/studentEdit?id=${student.user_id}"
+                                                   class="btn btn-sm btn-light border me-1"><i
+                                                        class="fas fa-edit text-warning"></i></a>
+                                                <a href="${pageContext.request.contextPath}/studentRemove?id=${student.user_id}"
+                                                   class="btn btn-sm btn-light border"
+                                                   onclick="return confirm('Move this student to INACTIVE status?');"><i
+                                                        class="fas fa-trash-alt text-danger"></i></a>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </td>
                                 </c:if>
                             </tr>
@@ -205,17 +235,19 @@
                     <nav aria-label="Page navigation" class="mt-4">
                         <ul class="pagination justify-content-end mb-0">
                             <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
-                                <a class="page-link" href="?txtSearch=${searchValue}&page=${currentPage - 1}">Previous</a>
+                                <a class="page-link"
+                                   href="?txtSearch=<c:url value='${searchValue}'/>&page=${currentPage - 1}&sortCol=${sortCol}&sortDir=${sortDir}">Previous</a>
                             </li>
 
                             <c:forEach begin="1" end="${totalPages}" var="i">
                                 <li class="page-item ${currentPage == i ? 'active' : ''}">
-                                    <a class="page-link" href="?txtSearch=${searchValue}&page=${i}">${i}</a>
+                                    <a class="page-link" href="?txtSearch=<c:url value='${searchValue}'/>&page=${i}&sortCol=${sortCol}&sortDir=${sortDir}">${i}</a>
                                 </li>
                             </c:forEach>
 
                             <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
-                                <a class="page-link" href="?txtSearch=${searchValue}&page=${currentPage + 1}">Next</a>
+                                <a class="page-link"
+                                   href="?txtSearch=<c:url value='${searchValue}'/>&page=${currentPage + 1}&sortCol=${sortCol}&sortDir=${sortDir}">Next</a>
                             </li>
                         </ul>
                     </nav>

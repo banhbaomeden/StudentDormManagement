@@ -28,6 +28,11 @@ public class StudentBillCreateController extends HttpServlet {
         List<Room> allRooms = roomDAO.getRooms("", "RENTED", 1, 1000);
         request.setAttribute("roomList", allRooms);
 
+        // Bơm dữ liệu thông báo cho Topbar
+        dal.NotificationDAO notificationDAO = new dal.NotificationDAO();
+        java.util.List<model.Notification> notifications = notificationDAO.getAllNotifications();
+        request.setAttribute("notifications", notifications);
+
         String roomIdString = request.getParameter("roomId");
         int roomId = 0;
 

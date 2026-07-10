@@ -118,7 +118,7 @@
 
     <div class="card p-5 border-0 shadow-sm" style="border-radius: 15px;">
         <form action="${pageContext.request.contextPath}/studentEdit" method="POST" id="editForm">
-            <input type="hidden" name="txtUserId" value="${student.user_id}">
+            <input type="hidden" name="txtUserId" value="<c:out value='${student.user_id != null ? student.user_id : param.txtUserId}'/>">
 
             <div class="row g-4">
                 <div class="col-md-6">
@@ -133,13 +133,11 @@
                     <c:set var="checkGender" value="${param.txtGender != null ? param.txtGender : student.gender}"/>
                     <div class="d-flex gap-4 mt-2">
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" id="male" name="txtGender"
-                                   value="Nam" ${checkGender == 'Nam' ? 'checked' : ''}>
+                            <input class="form-check-input" type="radio" id="male" name="txtGender" value="Nam" ${checkGender == 'Nam' ? 'checked' : ''}>
                             <label class="form-check-label" for="male">Male</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" id="female" name="txtGender"
-                                   value="Nu" ${checkGender == 'Nu' ? 'checked' : ''}>
+                            <input class="form-check-input" type="radio" id="female" name="txtGender" value="Nữ" ${(checkGender == 'Nu' || checkGender == 'Nữ') ? 'checked' : ''}>
                             <label class="form-check-label" for="female">Female</label>
                         </div>
                     </div>
@@ -185,6 +183,19 @@
                     <input type="text" class="form-control" id="avatar" name="txtAvatar"
                            value="<c:out value='${param.txtAvatar != null ? param.txtAvatar : student.avatar}'/>"
                            required>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <div class="form-check form-switch p-0 d-flex align-items-center justify-content-between p-3 rounded" style="background-color: #fff; border: 1px solid #ddd;">
+                        <div>
+                            <label class="form-check-label fw-bold mb-1" for="statusSwitch">Account Status</label>
+                            <div class="text-muted" style="font-size: 13px;">ACTIVE/INACTIVE: </div>
+                        </div>
+                        <div>
+                            <input class="form-check-input ms-0 fs-3" type="checkbox" id="statusSwitch" name="status" value="ACTIVE"
+                            ${(student.status == 'ACTIVE' || param.status == 'ACTIVE') ? 'checked' : ''} style="cursor: pointer;">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="col-12">

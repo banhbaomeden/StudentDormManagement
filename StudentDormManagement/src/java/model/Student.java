@@ -14,8 +14,9 @@ public class Student {
     private String email;
     private String address;
     private String avatar;
+    private String status;
 
-    public Student(int student_id, int user_id, String full_name, String gender, Date dob, String cccd, String school, String phone, String email, String address, String avatar) {
+    public Student(int student_id, int user_id, String full_name, String gender, Date dob, String cccd, String school, String phone, String email, String address, String avatar, String status) {
         this.setStudent_id(student_id);
         this.setUser_id(user_id);
         this.setFull_name(full_name);
@@ -27,6 +28,7 @@ public class Student {
         this.setEmail(email);
         this.setAddress(address);
         this.setAvatar(avatar);
+        this.setStatus(status);
     }
 
     // 1. student_id
@@ -167,6 +169,19 @@ public class Student {
             this.avatar = "default-avatar.png"; // Default Avatar
         } else {
             this.avatar = avatar.trim();
+        }
+    }
+
+    // 12. status
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        if (status != null && (status.equalsIgnoreCase("ACTIVE") || status.equalsIgnoreCase("INACTIVE"))) {
+            this.status = status.toUpperCase();
+        } else {
+            throw new IllegalArgumentException("Status is only allowed to be ACTIVE or INACTIVE");
         }
     }
 }

@@ -50,7 +50,14 @@ public class StudentAddController extends HttpServlet {
         }
 
         try {
-            int userID = currentUser.getUserId();
+            int userId = currentUser.getUserId();
+            StudentDAO studentDao = new StudentDAO();
+            Student student = studentDao.getStudentByUserId(userId);
+            if (student == null || "INACTIVE".equals(student.getStatus())) {
+                response.sendRedirect(request.getContextPath() + "/studentListView?error=constraint");
+                return;
+            }
+
             String fullName = request.getParameter("txtFullName");
             String gender = request.getParameter("txtGender");
             String dobStr = request.getParameter("txtDob");
@@ -60,6 +67,7 @@ public class StudentAddController extends HttpServlet {
             String email = request.getParameter("txtEmail");
             String address = request.getParameter("txtAddress");
             String avatar = request.getParameter("txtAvatar");
+            String status = request.getParameter("status");
 
             boolean isMissingData = (fullName == null || fullName.trim().isEmpty()) || (dobStr == null || dobStr.trim().isEmpty()) || (cccd == null || cccd.trim().isEmpty()) || (school == null || school.trim().isEmpty()) || (phone == null || phone.trim().isEmpty()) || (email == null || email.trim().isEmpty()) || (address == null || address.trim().isEmpty());
 
@@ -69,10 +77,9 @@ public class StudentAddController extends HttpServlet {
                 return;
             }
 
-            Student newStudent = new Student(0, userID, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar);
+            Student newStudent = new Student(0, userId, fullName, gender, Date.valueOf(dobStr), cccd, school, phone, email, address, avatar, status);
 
-            StudentDAO dao = new StudentDAO();
-            boolean isSuccess = dao.addStudent(newStudent);
+            boolean isSuccess = studentDao.addStudent(newStudent);
 
             if (isSuccess) {
                 response.sendRedirect("studentListView");

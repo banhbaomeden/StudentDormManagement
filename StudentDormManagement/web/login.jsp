@@ -50,5 +50,10 @@
 </form>
 </div>
 <div>${errorMessage}</div>
+<c:if test="${not empty loginError}">
+    <div class="alert alert-danger text-center fw-bold mt-3" style="border-radius: 8px;">
+        <i class="fas fa-exclamation-circle me-1"></i> ${loginError}
+    </div>
+</c:if>
 </body>
 </html>

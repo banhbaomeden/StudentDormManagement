@@ -20,6 +20,12 @@ public class NotificationCreateController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.getSession();
+
+        // Bơm dữ liệu thông báo cho Topbar
+        dal.NotificationDAO notificationDAO = new dal.NotificationDAO();
+        java.util.List<model.Notification> notifications = notificationDAO.getAllNotifications();
+        request.setAttribute("notifications", notifications);
+
         request.getRequestDispatcher("view/notificationCreate.jsp").forward(request, response);
     }
 

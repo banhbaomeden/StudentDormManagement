@@ -31,6 +31,7 @@ public class LoginServlet extends HttpServlet {
         UserDAO userDAO = new UserDAO();
         User currentUser = userDAO.getAccount(user);
 
+
         // 1. Kiểm tra tài khoản có tồn tại và đúng mật khẩu không
         if (currentUser != null && currentUser.getPassword().equals(pass)) {
 
@@ -42,6 +43,13 @@ public class LoginServlet extends HttpServlet {
             if ("STUDENT".equalsIgnoreCase(currentUser.getRole())) {
                 StudentDAO studentDAO = new StudentDAO();
                 Student studentInfo = studentDAO.getStudentByUserId(currentUser.getUserId());
+
+                if (studentInfo != null && "INACTIVE".equals(studentInfo.getStatus())) {
+                    request.setAttribute("loginError", "Your account has been deactivated. Please contact your landlord to rent/restore your account!");
+                    request.getRequestDispatcher("login.jsp").forward(request, response);
+                    return;
+                }
+
 
                 if (studentInfo == null) {
                     // Sinh viên mới tinh -> Ép sang trang điền thông tin
