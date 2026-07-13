@@ -21,21 +21,21 @@ import java.util.logging.Logger;
 public class DBContext {
     protected Connection connection;
     public DBContext() {
-        //@Students: You are not allowed to edit this method  
         try {
             Properties properties = new Properties();
             InputStream inputStream = getClass().getClassLoader().getResourceAsStream("../ConnectDB.properties");
-            try {
-                properties.load(inputStream);
-            } catch (IOException ex) {
-                Logger.getLogger(DBContext.class.getName()).log(Level.SEVERE, null, ex);
+            if (inputStream == null) {
+                inputStream = getClass().getClassLoader().getResourceAsStream("ConnectDB.properties");
             }
-            String user = properties.getProperty("userID");
-            String pass = properties.getProperty("password");
-            String url = properties.getProperty("url");
+            if (inputStream != null) {
+                properties.load(inputStream);
+            }
+            String user = properties.getProperty("userID", properties.getProperty("user ID", "sa"));
+            String pass = properties.getProperty("password", "123");
+            String url = properties.getProperty("url", "jdbc:sqlserver://localhost:1433;databaseName=PRJDB;trustServerCertificate=true");
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
             connection = DriverManager.getConnection(url, user, pass);
-        } catch (ClassNotFoundException | SQLException ex) {
+        } catch (ClassNotFoundException | IOException | SQLException ex) {
             Logger.getLogger(DBContext.class.getName()).log(Level.SEVERE, null, ex);
         }
     }

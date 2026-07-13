@@ -4,10 +4,31 @@
  */
 package model;
 
-/**
- *
- * @author admin
- */
 public class Student {
-    
+    private int studentId;
+    private String fullName;
+
+    public Student() {
+    }
+
+    public Student(int studentId, String fullName) {
+        this.studentId = studentId;
+        this.fullName = fullName;
+    }
+
+    public int getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(int studentId) {
+        this.studentId = studentId;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
 }
