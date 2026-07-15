@@ -34,7 +34,7 @@ public class StudentDAO extends DBContext {
         }
         String safeDir = "ASC".equalsIgnoreCase(sortDir) ? "ASC" : "DESC";
 
-        // 2. Câu SQL luôn ghim 'status ASC' ở đầu để INACTIVE nằm bẹp dưới cùng
+        // 2. Câu SQL luôn ghim 'status ASC' ở đầu để INACTIVE nằm dưới cùng
         String sql = "SELECT * FROM Students WHERE full_name LIKE ? ORDER BY status ASC, " + safeCol + " " + safeDir + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

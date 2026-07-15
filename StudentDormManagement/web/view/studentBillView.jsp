@@ -130,7 +130,6 @@
                         <tr>
                             <th>Date</th>
                             <th>Room</th>
-                            <th>Tenant</th>
                             <th>Room Fee</th>
                             <th>Utilities</th>
                             <th>Services</th>
@@ -146,7 +145,6 @@
                             <tr>
                                 <td><strong>${item.month}/${item.year}</strong></td>
                                 <td><span class="badge bg-secondary">${item.roomCode}</span></td>
-                                <td>${item.studentName}</td>
                                 <td><fmt:formatNumber value="${item.roomFee}" type="currency" currencySymbol="₫"/></td>
 
                                 <td>

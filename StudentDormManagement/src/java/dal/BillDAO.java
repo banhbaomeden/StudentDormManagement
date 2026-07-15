@@ -94,11 +94,10 @@ public class BillDAO extends DBContext {
 
     public List<BillDetailDTO> getBills(int page, int pageSize) {
         List<BillDetailDTO> list = new ArrayList<>();
+        // Đã xóa các lệnh JOIN thừa với Contracts và Students
         String sql = "SELECT b.bill_id, b.month, b.year, b.status, b.room_fee, b.electric_fee, b.water_fee, " +
-                "b.internet_fee, b.service_fee, b.total, r.room_code, ISNULL(s.full_name, 'No Tenant') AS student_name " +
+                "b.internet_fee, b.service_fee, b.total, r.room_code " +
                 "FROM Bills b JOIN Rooms r ON b.room_id = r.room_id " +
-                "LEFT JOIN Contracts c ON r.room_id = c.room_id AND c.status = 'ACTIVE' " +
-                "LEFT JOIN Students s ON c.student_id = s.student_id " +
                 "ORDER BY b.year DESC, b.month DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -118,7 +117,7 @@ public class BillDAO extends DBContext {
                     dto.setServiceFee(rs.getDouble("service_fee"));
                     dto.setTotal(rs.getDouble("total"));
                     dto.setRoomCode(rs.getString("room_code"));
-                    dto.setStudentName(rs.getString("student_name"));
+                    // Xóa dòng dto.setStudentName(...) đi
                     list.add(dto);
                 }
             }
@@ -131,16 +130,15 @@ public class BillDAO extends DBContext {
     public List<BillDetailDTO> getAllBills() {
         List<BillDetailDTO> list = new ArrayList<>();
         String sql = "SELECT b.bill_id, b.month, b.year, b.status, b.room_fee, b.electric_fee, b.water_fee, " +
-                "b.internet_fee, b.service_fee, b.total, r.room_code, ISNULL(s.full_name, 'No Tenant') AS student_name " +
+                "b.internet_fee, b.service_fee, b.total, r.room_code " +
                 "FROM Bills b JOIN Rooms r ON b.room_id = r.room_id " +
-                "LEFT JOIN Contracts c ON r.room_id = c.room_id AND c.status = 'ACTIVE' " +
-                "LEFT JOIN Students s ON c.student_id = s.student_id " +
                 "ORDER BY b.year DESC, b.month DESC";
 
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 BillDetailDTO dto = new BillDetailDTO();
+                // (Set các tham số y chang như hàm getBills ở trên, nhớ bỏ setStudentName)
                 dto.setBillId(rs.getInt("bill_id"));
                 dto.setMonth(rs.getInt("month"));
                 dto.setYear(rs.getInt("year"));
@@ -152,7 +150,7 @@ public class BillDAO extends DBContext {
                 dto.setServiceFee(rs.getDouble("service_fee"));
                 dto.setTotal(rs.getDouble("total"));
                 dto.setRoomCode(rs.getString("room_code"));
-                dto.setStudentName(rs.getString("student_name"));
+
                 list.add(dto);
             }
         } catch (SQLException e) {
@@ -288,11 +286,11 @@ public class BillDAO extends DBContext {
     public List<BillDetailDTO> getBillsByStudentUserId(int userId) {
         List<BillDetailDTO> list = new ArrayList<>();
         String sql = "SELECT b.bill_id, b.month, b.year, b.status, b.room_fee, b.electric_fee, b.water_fee, " +
-                "b.internet_fee, b.service_fee, b.total, r.room_code, s.full_name AS student_name " +
+                "b.internet_fee, b.service_fee, b.total, r.room_code " +
                 "FROM Bills b " +
                 "JOIN Rooms r ON b.room_id = r.room_id " +
                 "JOIN Contracts c ON r.room_id = c.room_id AND c.status = 'ACTIVE' " +
-                "JOIN Students s ON c.contract_id = s.student_id " + // Hoặc c.student_id tùy cấu trúc FK của bạn
+                "JOIN Students s ON c.student_id = s.student_id " +
                 "WHERE s.user_id = ? " +
                 "ORDER BY b.year DESC, b.month DESC";
 
@@ -312,7 +310,7 @@ public class BillDAO extends DBContext {
                     dto.setServiceFee(rs.getDouble("service_fee"));
                     dto.setTotal(rs.getDouble("total"));
                     dto.setRoomCode(rs.getString("room_code"));
-                    dto.setStudentName(rs.getString("student_name"));
+                    //dto.setStudentName(rs.getString("student_name"));
                     list.add(dto);
                 }
             }
