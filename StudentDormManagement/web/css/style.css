@@ -1,0 +1,474 @@
+/* =========================================
+   GLOBAL & LAYOUT
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+/* Font cách điệu cho Logo */
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fafafa;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* =========================================
+   TOP NAVIGATION BAR (Dribbble Style)
+   ========================================= */
+.topbar {
+    background-color: #ffffff;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    border-bottom: 1px solid #eaeaea;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* 1. Brand / Logo (Chữ cách điệu, không icon) */
+.topbar-brand {
+    font-family: 'Pacifico', cursive;
+    font-size: 28px;
+    color: #111;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.topbar-brand:hover {
+    color: #000;
+    text-shadow: 0 0 15px rgba(0, 0, 0, 0.2); /* Hiệu ứng phát sáng */
+    transform: scale(1.05);
+}
+
+/* 2. Navigation Links */
+.topbar-nav {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.topbar-link {
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.topbar-link:hover, .topbar-link.active {
+    color: #000;
+}
+
+/* 3. Actions (Right side) */
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.btn-cta {
+    border: 1px solid #eaeaea;
+    background: transparent;
+    color: #333;
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-cta:hover {
+    border-color: #000;
+    color: #000;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* =========================================
+   MESSAGE & AVATAR HOVER DROPDOWN (CHUẨN)
+   ========================================= */
+/* 1. Vùng đệm tàng hình giúp rê chuột không bị rớt */
+.msg-wrapper, .avatar-wrapper {
+    position: relative;
+    display: inline-block;
+    padding: 15px 0;
+}
+
+.msg-icon {
+    font-size: 20px;
+    color: #555;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.msg-icon:hover {
+    color: #000;
+}
+
+/* 2. Style chung cho cả 2 menu (Avatar & Message) */
+.msg-menu, .avatar-menu {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: absolute;
+    top: 100%;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    z-index: 1001;
+}
+
+/* 3. Kích thước riêng */
+.avatar-menu {
+    min-width: 280px;
+    right: 0;
+    padding: 20px 0;
+}
+
+.msg-menu {
+    min-width: 320px;
+    right: -10px;
+    padding: 20px;
+}
+
+/* 4. Kích hoạt hiện menu cực mượt */
+.msg-wrapper:hover .msg-menu,
+.avatar-wrapper:hover .avatar-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================
+   NỘI DUNG BÊN TRONG MENU
+   ========================================= */
+.msg-title {
+    font-weight: 600;
+    font-size: 16px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.msg-item {
+    font-size: 13px;
+    color: #555;
+    padding: 10px 0;
+    border-bottom: 1px solid #f9f9f9;
+}
+
+.msg-item:last-of-type {
+    border-bottom: none;
+}
+
+.btn-view-all {
+    display: block;
+    text-align: center;
+    background-color: #d84b7b;
+    color: #fff !important;
+    padding: 10px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: 500;
+    margin-top: 15px;
+    transition: 0.2s;
+}
+
+.btn-view-all:hover {
+    background-color: #c03966;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: 0.3s;
+}
+
+.user-avatar:hover {
+    border-color: #eaeaea;
+}
+
+.avatar-profile {
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+    margin-bottom: 10px;
+}
+
+.avatar-profile img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
+.avatar-profile .name {
+    font-weight: 600;
+    font-size: 15px;
+    color: #333;
+}
+
+.avatar-menu a {
+    display: block;
+    padding: 10px 25px;
+    color: #555;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.avatar-menu a:hover {
+    background-color: #f9f9f9;
+    color: #000;
+}
+
+.avatar-menu hr {
+    width: calc(100% - 20px);
+    width: 82%;
+    margin: 12px 10px;
+    border: 0px;
+    height: 0.5px; /* Độ dày của thanh */
+    background-color: #8a8a8a; /* Màu xám nhạt xịn xò */
+    border-radius: 10px; /* Bo tròn 2 đầu như yêu cầu */
+}
+
+/* =========================================
+   SEARCH BAR & MAIN CONTENT
+   ========================================= */
+.main-container {
+    max-width: 96%;
+    margin: 40px auto;
+    padding: 0 15px;
+}
+
+/* =========================================
+   SEARCH BAR (Thiết kế giấu nút)
+   ========================================= */
+.search-form {
+    display: flex;
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box input {
+    padding: 10px 45px 10px 20px; /* Chừa khoảng trống bên phải cho kính lúp */
+    border-radius: 25px;
+    border: 2px solid #eee;
+    background: #f9f9f9;
+    width: 250px;
+    outline: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.search-box input:focus, .search-box:hover input {
+    width: 280px; /* Rê chuột vào tự dài ra */
+    border-color: #ddd;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.search-btn {
+    position: absolute;
+    right: 15px;
+    background: transparent;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+}
+
+.search-btn:hover {
+    color: #4318ff;
+}
+
+.card {
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    background: #fff;
+}
+
+.table th, .table td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* =========================================
+   📱 MOBILE RESPONSIVE FIX (Samsung A71)
+   ========================================= */
+@media (max-width: 991px) {
+    .topbar {
+        padding: 15px;
+        height: auto;
+        flex-wrap: wrap; /* Cho phép các thành phần rớt dòng trên Mobile */
+    }
+
+    .topbar-nav {
+        order: 3; /* Đẩy menu xuống dưới Logo và Avatar */
+        width: 100%;
+        margin-top: 15px;
+        overflow-x: auto; /* Lướt ngang menu */
+        padding-bottom: 10px;
+    }
+
+    .topbar-brand {
+        font-size: 24px;
+    }
+
+    .main-container {
+        margin-top: 20px;
+        max-width: 100%;
+    }
+
+    /* Responsive khung search */
+    .header-controls {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 15px;
+    }
+
+    .search-box input, .search-box input:focus {
+        width: 100%;
+    }
+}
+
+
+/* Nút Sign out đen -> Đỏ */
+.sign-out-link {
+    color: #333 !important; /* Mặc định màu đen */
+}
+
+.sign-out-link:hover {
+    color: #d32f2f !important; /* Rê vào thành đỏ */
+    background-color: #fff5f5 !important;
+}
+
+/* Badge chấm đỏ trên icon */
+.icon-badge-container {
+    position: relative;
+    display: inline-block;
+}
+
+.msg-badge {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    background-color: #e03131;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 5px;
+    border-radius: 10px;
+    pointer-events: none;
+}
+
+/* Chữ 3 new màu xanh */
+.new-tag {
+    font-size: 11px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 3px 8px;
+    border-radius: 12px;
+    margin-left: 8px;
+    font-weight: 500;
+}
+/* =========================================
+   STUDENT EDIT FORM STYLES
+   ========================================= */
+.inline-error {
+    color: #dc3545;
+    font-size: 13px;
+    display: none;
+    margin-top: 5px;
+    font-weight: 500;
+}
+
+.input-error {
+    border: 2px solid #dc3545 !important;
+    box-shadow: 0 0 5px rgba(220, 53, 69, 0.3);
+    outline: none;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #444;
+    font-size: 14px;
+}
+
+.form-control {
+    border-radius: 8px;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+}
+
+.form-control:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.25);
+}
+
+/* =========================================
+   NOTIFICATION LIST STYLES
+   ========================================= */
+.noti-item {
+    border-left: 4px solid #8b5cf6; /* Tông màu tím chủ đạo của dự án */
+    background: #fff;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    transition: all 0.2s ease;
+    border: 1px solid #eaeaea;
+    border-left-width: 4px;
+}
+
+.noti-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+
+.noti-title {
+    margin: 0 0 5px 0;
+    color: #111;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.noti-time {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.noti-text {
+    color: #555;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+

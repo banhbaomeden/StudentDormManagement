@@ -129,18 +129,31 @@ public class ContractDAO extends DBContext {
     }
 
     public List<Student> getStudents() {
-        List<Student> students = new ArrayList<>();
-        String sql = "SELECT student_id, full_name FROM Students ORDER BY full_name";
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                students.add(new Student(rs.getInt("student_id"), rs.getString("full_name")));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+    List<Student> students = new ArrayList<>();
+    String sql = "SELECT student_id, user_id, full_name, gender, dob, cccd, school, phone, email, address, avatar, status FROM Students ORDER BY full_name";
+    try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            students.add(new Student(
+                rs.getInt("student_id"),
+                rs.getInt("user_id"),
+                rs.getString("full_name"),
+                rs.getString("gender"),
+                rs.getDate("dob"),
+                rs.getString("cccd"),
+                rs.getString("school"),
+                rs.getString("phone"),
+                rs.getString("email"),
+                rs.getString("address"),
+                rs.getString("avatar"),
+                rs.getString("status")
+            ));
         }
-        return students;
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+    return students;
+}
 
     private Contract mapContract(ResultSet rs) throws Exception {
         Contract contract = new Contract();
